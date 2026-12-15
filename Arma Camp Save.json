@@ -1,0 +1,95 @@
+{
+  "campaignName": "Terra Nova Sector Command",
+  "galaxyMapImage": "https://github.com/brentzondi/caligno-volunteers-website/blob/main/pics/testcampart/latest.png?raw=true",
+  "galaxyLinks": [],
+  "phase": {
+    "number": 1,
+    "label": "Phase I — Ash & Promethium",
+    "operationsClosed": 0,
+    "operationsQuota": 2
+  },
+  "factions": [
+    {
+      "id": "ork-waaaggghh",
+      "name": "Ork WAAAGGGHH!",
+      "color": "#2cc421"
+    },
+    {
+      "id": "operation-imperator",
+      "name": "OPERATION IMPERATOR",
+      "color": "#2c21c4"
+    }
+  ],
+  "sectors": [
+    {
+      "id": "armageddon-sector",
+      "name": "Armageddon Sector / Sub-Sector",
+      "subtitle": "Segmentum Solar War-Sector",
+      "mapImage": "https://github.com/brentzondi/caligno-volunteers-website/blob/main/pics/testcampart/armasector.webp?raw=true",
+      "x": 237,
+      "y": 175,
+      "radius": 42,
+      "summary": "Industrial sector & sub-sector linking orbital shipyards and mining systems including Calinos.",
+      "systemLinks": [],
+      "systems": [
+        {
+          "id": "armageddon-system",
+          "name": "Armageddon System",
+          "subtitle": "Campaign System",
+          "mapImage": "https://github.com/brentzondi/caligno-volunteers-website/blob/main/pics/testcampart/armageddon%20system.webp?raw=true",
+          "x": 486,
+          "y": 140,
+          "radius": 30,
+          "summary": "",
+          "planetLinks": [],
+          "planets": [
+            {
+              "id": "armageddon-planet",
+              "name": "Armageddon Planet",
+              "subtitle": "Campaign World",
+              "status": "Active Theater",
+              "mapImage": "https://github.com/brentzondi/caligno-volunteers-website/blob/main/pics/testcampart/Armageddon%20Planet.jpeg?raw=true",
+              "x": 146,
+              "y": 210,
+              "radius": 34,
+              "summary": "",
+              "nodeLinks": [],
+              "nodes": [
+                {
+                  "id": "hades-theater",
+                  "name": "Hades Theater",
+                  "mapImage": "",
+                  "x": 551,
+                  "y": 129,
+                  "controlStatus": "contested",
+                  "controllerFaction": "ork-waaaggghh",
+                  "operationId": "operation-1",
+                  "scars": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "operations": {
+    "operation-1": {
+      "name": "Swift Ash",
+      "completed": false,
+      "clockTotal": 3,
+      "clockRemaining": 0,
+      "presentFactions": [
+        {
+          "factionId": "ork-waaaggghh"
+        },
+        {
+          "factionId": "operation-imperator"
+        }
+      ],
+      "twistsAndLimits": "Standard deployment conditions.",
+      "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
+      "missions": []
+    }
+  }
+}
