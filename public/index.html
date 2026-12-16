@@ -945,7 +945,7 @@
       </div>
 
       <div class="gm-grid">
-        <!-- 1. ADD LAYER NODES + NEW FACTION -->
+        <!-- 1. ADD LAYER NODES + FACTIONS -->
         <div class="gm-box">
           <h3>Add Map Node or Planet</h3>
           <div class="field-row">
@@ -1004,6 +1004,9 @@
           <div style="margin-top:8px;">
             <button class="small primary" id="add-faction-btn">Add Faction</button>
           </div>
+
+          <div class="gm-subhead">Campaign Factions</div>
+          <div class="present-factions-list" id="gm-factions-list"></div>
         </div>
 
         <!-- 2. EDIT SELECTED NODE, MAP IMAGES, THEATER CONTROL & LINKS -->
@@ -1663,7 +1666,7 @@
 
       document.getElementById("faction-legend").innerHTML =
         state.data.factions
-          .map((f) => `<span><span class="swatch" style="background:${f.color}"></span>${f.name} (Theater)</span>`)
+          .map((f) => `<span><span class="swatch" style="background:${f.color}"></span>${f.name}</span>`)
           .join("") +
         `<span><span class="swatch" style="background:#eab308"></span>Contested Theater</span>`;
     }
@@ -1894,6 +1897,59 @@
       });
     }
 
+    function removeFaction(factionId) {
+      if (!factionId) return;
+      state.data.factions = (state.data.factions || []).filter((f) => f.id !== factionId);
+      const fallbackId = state.data.factions[0]?.id || "";
+
+      for (const p of getAllPlanets()) {
+        for (const n of p.nodes || []) {
+          if (n.controllerFaction === factionId) {
+            n.controllerFaction = fallbackId;
+          }
+        }
+      }
+
+      for (const op of Object.values(state.data.operations || {})) {
+        if (Array.isArray(op.presentFactions)) {
+          op.presentFactions = op.presentFactions.filter((pf) => pf.factionId !== factionId);
+        }
+        for (const m of op.missions || []) {
+          if (Array.isArray(m.factionSlots)) {
+            m.factionSlots = m.factionSlots.filter((s) => s.factionId !== factionId);
+          }
+        }
+      }
+
+      syncJsonEditor();
+      renderAll();
+    }
+
+    function renderFactionsGmList() {
+      const listEl = document.getElementById("gm-factions-list");
+      const factions = state.data.factions || [];
+      if (!factions.length) {
+        listEl.innerHTML = `<div style="font-size:0.8rem; color:var(--text-soft);">No factions in campaign yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = factions.map((f) => `
+        <div class="present-faction-row">
+          <div class="present-faction-label">
+            <span class="swatch" style="background:${f.color}"></span>
+            <span><strong>${f.name}</strong></span>
+          </div>
+          <button class="small danger-btn" data-remove-faction="${f.id}">Remove</button>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll("[data-remove-faction]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          removeFaction(btn.getAttribute("data-remove-faction"));
+        });
+      });
+    }
+
     function renderGmSelectors() {
       const factionOptions = state.data.factions
         .map((f) => `<option value="${f.id}">${f.name}</option>`)
@@ -1902,6 +1958,7 @@
       document.getElementById("new-item-faction").innerHTML = factionOptions;
       document.getElementById("edit-primary-faction").innerHTML = factionOptions;
       document.getElementById("gm-present-faction-select").innerHTML = factionOptions;
+      renderFactionsGmList();
 
       const newType = document.getElementById("new-item-type").value;
       document.getElementById("new-item-faction-row").classList.toggle("hidden", newType !== "theater");
@@ -1956,7 +2013,7 @@
 
     function renderMapBackdropSvg(imageUrl, opacity = 0.6) {
       if (!imageUrl) return "";
-      return `<image href="${imageUrl}" x="0" y="0" width="760" height="440" preserveAspectRatio="xMidYMid slice" opacity="${opacity}" />`;
+      return `<image href="${imageUrl}" x="0" y="0" width="760" height="440" preserveAspectRatio="xMidYMid meet" opacity="${opacity}" />`;
     }
 
     function renderStructuralNodesSvg(items, selectedId, onClickCb, onDblClickCb, subTextFn) {
