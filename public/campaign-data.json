@@ -178,7 +178,11 @@
           "factionSlots": [
             {
               "factionId": "any",
-              "status": "Open"
+              "status": "Claimed"
+            },
+            {
+              "factionId": "ordo-hereticus",
+              "status": "Claimed"
             }
           ],
           "buff": "Command Determined"
