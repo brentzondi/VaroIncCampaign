@@ -1195,6 +1195,8 @@
   </section>
 
   <script>
+    const CAMPAIGN_DATA_URL = "./campaign-data.json";
+
     const DEFAULT_DATA = {
       campaignName: "Terra Nova Sector Command",
       galaxyMapImage: "",
@@ -2506,6 +2508,17 @@
       renderInspector();
     }
 
+    async function loadCampaignData() {
+      try {
+        const res = await fetch(CAMPAIGN_DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        console.warn("Using built-in DEFAULT_DATA fallback:", err);
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
     document.getElementById("map-svg").addEventListener("click", (e) => {
       if (!state.gmMode) return;
       const svg = e.currentTarget;
@@ -2868,7 +2881,7 @@
         state.data = JSON.parse(document.getElementById("json-editor").value);
         state.inspectedOpKey = null;
         statusEl.style.color = "var(--ok)";
-        statusEl.textContent = "JSON applied cleanly.";
+        statusEl.textContent = "JSON applied cleanly. Click Download JSON to save campaign-data.json for your GitHub repo.";
         renderAll();
       } catch (err) {
         statusEl.style.color = "var(--danger)";
@@ -2886,8 +2899,11 @@
       renderAll();
     });
 
-    syncJsonEditor();
-    renderAll();
+    (async function initBoard() {
+      state.data = await loadCampaignData();
+      syncJsonEditor();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
