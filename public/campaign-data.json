@@ -15,19 +15,14 @@
       "color": "#2cc421"
     },
     {
-      "id": "operation-imperator",
-      "name": "OPERATION IMPERATOR",
-      "color": "#2c21c4"
-    },
-    {
-      "id": "imperium-of-man",
-      "name": "Imperium of Man",
-      "color": "#0400ff"
-    },
-    {
       "id": "death-guard",
       "name": "Death Guard",
       "color": "#206f16"
+    },
+    {
+      "id": "ordo-hereticus",
+      "name": "Ordo Hereticus",
+      "color": "#c42121"
     }
   ],
   "sectors": [
@@ -35,7 +30,7 @@
       "id": "armageddon-sector",
       "name": "Armageddon Sector / Sub-Sector",
       "subtitle": "Segmentum Solar War-Sector",
-      "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/images/arma%20sectorv2.jpeg?token=GHSAT0AAAAAAETSKT4H2BK7OBXHJPVK2XWW2ZB5UIA",
+      "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/public/images/arma%20sectorv2.jpeg",
       "x": 237,
       "y": 175,
       "radius": 42,
@@ -46,7 +41,7 @@
           "id": "armageddon-system",
           "name": "Armageddon",
           "subtitle": "",
-          "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/images/aRMASYSTEM.jpeg?token=GHSAT0AAAAAAETSKT4HVPPAWSIMEB3PWWYU2ZB5VFA",
+          "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/public/images/aRMASYSTEM.jpeg",
           "x": 328,
           "y": 197,
           "radius": 30,
@@ -58,7 +53,7 @@
               "name": "Armageddon",
               "subtitle": "",
               "status": "Active Theater",
-              "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/images/arma%20planet.jpeg?token=GHSAT0AAAAAAETSKT4GVOD7TCW5BV3NSP242ZB5WCQ",
+              "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/public/images/arma%20planet.jpeg",
               "x": 153,
               "y": 225,
               "radius": 34,
@@ -72,8 +67,48 @@
                   "x": 551,
                   "y": 129,
                   "controlStatus": "contested",
-                  "controllerFaction": "operation-imperator",
+                  "controllerFaction": "ordo-hereticus",
                   "operationId": "operation-1",
+                  "scars": [],
+                  "subtitle": "",
+                  "summary": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "calinos",
+          "name": "Calinos",
+          "subtitle": "Campaign System",
+          "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/public/images/calinos%20system.jpeg",
+          "x": 513,
+          "y": 277,
+          "radius": 30,
+          "summary": "",
+          "planetLinks": [],
+          "planets": [
+            {
+              "id": "calinos-prime",
+              "name": "Calinos Prime",
+              "subtitle": "Campaign World",
+              "status": "Active Theater",
+              "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/public/images/Calinosv2.jpeg",
+              "x": 303,
+              "y": 195,
+              "radius": 34,
+              "summary": "",
+              "nodeLinks": [],
+              "nodes": [
+                {
+                  "id": "district-4",
+                  "name": "District 4",
+                  "mapImage": "",
+                  "x": 307,
+                  "y": 124,
+                  "controlStatus": "controlled",
+                  "controllerFaction": "ork-waaaggghh",
+                  "operationId": "stable-sway",
                   "scars": [],
                   "subtitle": "",
                   "summary": ""
@@ -96,7 +131,10 @@
           "factionId": "ork-waaaggghh"
         },
         {
-          "factionId": "imperium-of-man"
+          "factionId": "death-guard"
+        },
+        {
+          "factionId": "ordo-hereticus"
         }
       ],
       "twistsAndLimits": "Standard deployment conditions.",
@@ -110,15 +148,40 @@
           "status": "Claimed",
           "factionSlots": [
             {
-              "factionId": "imperium-of-man",
+              "factionId": "death-guard",
               "status": "Claimed"
             },
             {
-              "factionId": "death-guard",
+              "factionId": "ordo-hereticus",
               "status": "Claimed"
             }
           ],
           "buff": "Death Guard Succeed in Censuring Calinosian 4th"
+        }
+      ]
+    },
+    "stable-sway": {
+      "name": "Stable Sway",
+      "completed": false,
+      "clockTotal": 3,
+      "clockRemaining": 0,
+      "presentFactions": [],
+      "twistsAndLimits": "Standard deployment conditions.",
+      "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
+      "missions": [
+        {
+          "id": "security-for-district-4-mining-rig-repair-1028",
+          "role": "Supporting Action",
+          "title": "Security for District 4 Mining Rig Repair",
+          "format": "Patrol",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "any",
+              "status": "Open"
+            }
+          ],
+          "buff": "Command Determined"
         }
       ]
     }
