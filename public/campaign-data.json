@@ -18,6 +18,16 @@
       "id": "operation-imperator",
       "name": "OPERATION IMPERATOR",
       "color": "#2c21c4"
+    },
+    {
+      "id": "imperium-of-man",
+      "name": "Imperium of Man",
+      "color": "#0400ff"
+    },
+    {
+      "id": "death-guard",
+      "name": "Death Guard",
+      "color": "#206f16"
     }
   ],
   "sectors": [
@@ -25,7 +35,7 @@
       "id": "armageddon-sector",
       "name": "Armageddon Sector / Sub-Sector",
       "subtitle": "Segmentum Solar War-Sector",
-      "mapImage": "https://github.com/brentzondi/caligno-volunteers-website/blob/main/pics/testcampart/armasector.webp?raw=true",
+      "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/images/arma%20sectorv2.jpeg?token=GHSAT0AAAAAAETSKT4H2BK7OBXHJPVK2XWW2ZB5UIA",
       "x": 237,
       "y": 175,
       "radius": 42,
@@ -34,23 +44,23 @@
       "systems": [
         {
           "id": "armageddon-system",
-          "name": "Armageddon System",
-          "subtitle": "Campaign System",
-          "mapImage": "https://github.com/brentzondi/caligno-volunteers-website/blob/main/pics/testcampart/armageddon%20system.webp?raw=true",
-          "x": 486,
-          "y": 140,
+          "name": "Armageddon",
+          "subtitle": "",
+          "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/images/aRMASYSTEM.jpeg?token=GHSAT0AAAAAAETSKT4HVPPAWSIMEB3PWWYU2ZB5VFA",
+          "x": 328,
+          "y": 197,
           "radius": 30,
           "summary": "",
           "planetLinks": [],
           "planets": [
             {
               "id": "armageddon-planet",
-              "name": "Armageddon Planet",
-              "subtitle": "Campaign World",
+              "name": "Armageddon",
+              "subtitle": "",
               "status": "Active Theater",
-              "mapImage": "https://github.com/brentzondi/caligno-volunteers-website/blob/main/pics/testcampart/Armageddon%20Planet.jpeg?raw=true",
-              "x": 146,
-              "y": 210,
+              "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/images/arma%20planet.jpeg?token=GHSAT0AAAAAAETSKT4GVOD7TCW5BV3NSP242ZB5WCQ",
+              "x": 153,
+              "y": 225,
               "radius": 34,
               "summary": "",
               "nodeLinks": [],
@@ -62,9 +72,11 @@
                   "x": 551,
                   "y": 129,
                   "controlStatus": "contested",
-                  "controllerFaction": "ork-waaaggghh",
+                  "controllerFaction": "operation-imperator",
                   "operationId": "operation-1",
-                  "scars": []
+                  "scars": [],
+                  "subtitle": "",
+                  "summary": ""
                 }
               ]
             }
@@ -84,12 +96,31 @@
           "factionId": "ork-waaaggghh"
         },
         {
-          "factionId": "operation-imperator"
+          "factionId": "imperium-of-man"
         }
       ],
       "twistsAndLimits": "Standard deployment conditions.",
       "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
-      "missions": []
+      "missions": [
+        {
+          "id": "investigate-heretical-activity-1621",
+          "role": "Supporting Action",
+          "title": "Investigate Heretical Activity",
+          "format": "1000",
+          "status": "Claimed",
+          "factionSlots": [
+            {
+              "factionId": "imperium-of-man",
+              "status": "Claimed"
+            },
+            {
+              "factionId": "death-guard",
+              "status": "Claimed"
+            }
+          ],
+          "buff": "Death Guard Succeed in Censuring Calinosian 4th"
+        }
+      ]
     }
   }
 }
