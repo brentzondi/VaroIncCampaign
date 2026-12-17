@@ -121,8 +121,15 @@
       "completed": false,
       "clockTotal": 3,
       "clockRemaining": 0,
-      "presentFactions": [],
-      "twistsAndLimits": "Standard deployment conditions.",
+      "presentFactions": [
+        {
+          "factionId": "heretics"
+        },
+        {
+          "factionId": "imperial-forces"
+        }
+      ],
+      "twistsAndLimits": "Dominatus: Nowhere to Hide",
       "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
       "missions": [
         {
