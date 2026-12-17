@@ -10,19 +10,14 @@
   },
   "factions": [
     {
-      "id": "ork-waaaggghh",
-      "name": "Ork WAAAGGGHH!",
-      "color": "#2cc421"
+      "id": "heretics",
+      "name": "Heretics",
+      "color": "#b9c421"
     },
     {
-      "id": "death-guard",
-      "name": "Death Guard",
-      "color": "#206f16"
-    },
-    {
-      "id": "ordo-hereticus",
-      "name": "Ordo Hereticus",
-      "color": "#c42121"
+      "id": "imperial-forces",
+      "name": "Imperial Forces",
+      "color": "#2421c4"
     }
   ],
   "sectors": [
@@ -67,7 +62,7 @@
                   "x": 551,
                   "y": 129,
                   "controlStatus": "contested",
-                  "controllerFaction": "ordo-hereticus",
+                  "controllerFaction": "imperial-forces",
                   "operationId": "operation-1",
                   "scars": [],
                   "subtitle": "",
@@ -107,7 +102,7 @@
                   "x": 307,
                   "y": 124,
                   "controlStatus": "controlled",
-                  "controllerFaction": "ordo-hereticus",
+                  "controllerFaction": "heretics",
                   "operationId": "stable-sway",
                   "scars": [],
                   "subtitle": "",
@@ -126,37 +121,27 @@
       "completed": false,
       "clockTotal": 3,
       "clockRemaining": 0,
-      "presentFactions": [
-        {
-          "factionId": "ork-waaaggghh"
-        },
-        {
-          "factionId": "death-guard"
-        },
-        {
-          "factionId": "ordo-hereticus"
-        }
-      ],
+      "presentFactions": [],
       "twistsAndLimits": "Standard deployment conditions.",
       "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
       "missions": [
         {
-          "id": "investigate-heretical-activity-1621",
+          "id": "investigate-hades-hive-subsprawl-for-suspicious-activity-6792",
           "role": "Supporting Action",
-          "title": "Investigate Heretical Activity",
+          "title": "Investigate Hades Hive Subsprawl for Suspicious Activity",
           "format": "1000",
           "status": "Claimed",
           "factionSlots": [
             {
-              "factionId": "death-guard",
+              "factionId": "imperial-forces",
               "status": "Claimed"
             },
             {
-              "factionId": "ordo-hereticus",
+              "factionId": "heretics",
               "status": "Claimed"
             }
           ],
-          "buff": "Death Guard Succeed in Censuring Calinosian 4th"
+          "buff": "+Alliance 1 Battle Skill"
         }
       ]
     },
@@ -178,10 +163,6 @@
           "factionSlots": [
             {
               "factionId": "any",
-              "status": "Claimed"
-            },
-            {
-              "factionId": "ordo-hereticus",
               "status": "Claimed"
             }
           ],
