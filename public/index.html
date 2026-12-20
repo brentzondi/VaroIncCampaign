@@ -1526,8 +1526,8 @@
               format: "Kill Team / Small Surgical",
               status: "Open",
               factionSlots: [
-                { factionId: "iron-vanguard", status: "Claimed" },
-                { factionId: "ash-reavers", status: "Open" }
+                { factionId: "iron-vanguard", status: "Claimed", reward: "" },
+                { factionId: "ash-reavers", status: "Open", reward: "" }
               ],
               buff: "Winner gets +1 to Main Battle roll-off & may redeploy 1 unit post-deployment."
             },
@@ -1538,8 +1538,8 @@
               format: "Combat Patrol / 500–750 pts",
               status: "Open",
               factionSlots: [
-                { factionId: "ash-reavers", status: "Open" },
-                { factionId: "iron-vanguard", status: "Open" }
+                { factionId: "ash-reavers", status: "Open", reward: "" },
+                { factionId: "iron-vanguard", status: "Open", reward: "" }
               ],
               buff: "Winner brings 1 Strategic Reserve unit in 1 turn early OR ignores Battle-Fatigue on 1 Detachment."
             },
@@ -1550,8 +1550,8 @@
               format: "2,000 pts (1v1 or 2v1)",
               status: "Open",
               factionSlots: [
-                { factionId: "iron-vanguard", status: "Open" },
-                { factionId: "ash-reavers", status: "Claimed" }
+                { factionId: "iron-vanguard", status: "Open", reward: "" },
+                { factionId: "ash-reavers", status: "Claimed", reward: "" }
               ],
               buff: "Victor seizes Furnace-Gate 9, advances +2 macro-clock segments, and closes the Operation."
             }
@@ -1578,8 +1578,8 @@
               format: "Kill Team",
               status: "Open",
               factionSlots: [
-                { factionId: "xenos-brood", status: "Claimed" },
-                { factionId: "iron-vanguard", status: "Open" }
+                { factionId: "xenos-brood", status: "Claimed", reward: "" },
+                { factionId: "iron-vanguard", status: "Open", reward: "" }
               ],
               buff: "Winner learns hidden secondary objective before deployment."
             },
@@ -1590,8 +1590,8 @@
               format: "1,500–2,000 pts (1v1 or 2v2)",
               status: "Open",
               factionSlots: [
-                { factionId: "iron-vanguard", status: "Open" },
-                { factionId: "xenos-brood", status: "Open" }
+                { factionId: "iron-vanguard", status: "Open", reward: "" },
+                { factionId: "xenos-brood", status: "Open", reward: "" }
               ],
               buff: "Victor secures Sector Relay control and immediately closes the Operation."
             }
@@ -1617,6 +1617,7 @@
     };
 
     const slugify = (str) => str.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `item-${Date.now()}`;
+    const escapeAttr = (str) => String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     const factionById = (id) => {
       if (id === "any") return { id: "any", name: "Any Faction", color: "#94a3b8" };
       return state.data.factions.find((f) => f.id === id) || { name: "Neutral", color: "#64748b" };
@@ -1629,6 +1630,12 @@
         if (!op || typeof op !== "object") continue;
         op.flavorText = typeof op.flavorText === "string" ? op.flavorText : "";
         op.winnerOutcome = typeof op.winnerOutcome === "string" ? op.winnerOutcome : "";
+        for (const m of op.missions || []) {
+          if (!m || typeof m !== "object") continue;
+          for (const s of m.factionSlots || []) {
+            if (s && typeof s === "object") s.reward = typeof s.reward === "string" ? s.reward : "";
+          }
+        }
       }
       return data;
     }
@@ -1844,14 +1851,20 @@
         const slotsHtml = slots.map((s, idx) => {
           const fac = factionById(s.factionId);
           return `
-            <div class="slot-row" style="padding:3px 0; border-top:1px solid #1e2636;">
-              <span class="slot-faction">
-                <span class="swatch" style="background:${fac.color}; margin-right:0;"></span>
-                <span>${fac.name}</span>
-              </span>
+            <div style="padding:5px 0; border-top:1px solid #1e2636; display:flex; flex-direction:column; gap:4px;">
+              <div class="slot-row">
+                <span class="slot-faction">
+                  <span class="swatch" style="background:${fac.color}; margin-right:0;"></span>
+                  <span>${fac.name}</span>
+                </span>
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <button class="small" data-cycle-slot="${m.id}:${idx}">${s.status || "Open"}</button>
+                  <button class="small danger-btn" data-remove-slot="${m.id}:${idx}">&times;</button>
+                </div>
+              </div>
               <div style="display:flex; gap:4px; align-items:center;">
-                <button class="small" data-cycle-slot="${m.id}:${idx}">${s.status || "Open"}</button>
-                <button class="small danger-btn" data-remove-slot="${m.id}:${idx}">&times;</button>
+                <input type="text" data-slot-reward-input="${m.id}:${idx}" value="${escapeAttr(s.reward)}" placeholder="Faction-specific reward (e.g., +1 CP, relic, or bonus)" style="flex:1; padding:4px 7px; font-size:0.76rem;" />
+                <button class="small" data-save-slot-reward="${m.id}:${idx}">Save</button>
               </div>
             </div>
           `;
@@ -1873,6 +1886,7 @@
                 <option value="Claimed">Claimed</option>
                 <option value="Completed">Completed</option>
               </select>
+              <input type="text" data-slot-reward-new="${m.id}" placeholder="Initial reward (optional)" style="flex:1.2; min-width:140px; padding:4px 7px; font-size:0.76rem;" />
               <button class="small" data-add-slot="${m.id}">+ Slot</button>
             </div>
             <div class="manage-item-actions" style="margin-top:4px;">
@@ -1883,6 +1897,30 @@
           </div>
         `;
       }).join("");
+
+      const saveSlotReward = (mId, idx) => {
+        const m = (op.missions || []).find((x) => x.id === mId);
+        const slot = m?.factionSlots?.[idx];
+        const input = listEl.querySelector(`[data-slot-reward-input="${mId}:${idx}"]`);
+        if (!slot || !input) return;
+        slot.reward = input.value.trim();
+        syncJsonEditor();
+      };
+
+      listEl.querySelectorAll("[data-save-slot-reward]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [mId, idxStr] = btn.getAttribute("data-save-slot-reward").split(":");
+          saveSlotReward(mId, Number(idxStr));
+          renderAll();
+        });
+      });
+
+      listEl.querySelectorAll("[data-slot-reward-input]").forEach((input) => {
+        input.addEventListener("change", () => {
+          const [mId, idxStr] = input.getAttribute("data-slot-reward-input").split(":");
+          saveSlotReward(mId, Number(idxStr));
+        });
+      });
 
       listEl.querySelectorAll("[data-cycle-slot]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1909,12 +1947,18 @@
           if (!m) return;
           const facSelect = listEl.querySelector(`[data-slot-faction="${mId}"]`);
           const stateSelect = listEl.querySelector(`[data-slot-state="${mId}"]`);
+          const rewardInput = listEl.querySelector(`[data-slot-reward-new="${mId}"]`);
           const factionId = facSelect?.value || "any";
           const status = stateSelect?.value || "Open";
+          const reward = (rewardInput?.value || "").trim();
           m.factionSlots = m.factionSlots || [];
           const existing = m.factionSlots.find((s) => s.factionId === factionId);
-          if (existing) existing.status = status;
-          else m.factionSlots.push({ factionId, status });
+          if (existing) {
+            existing.status = status;
+            if (reward) existing.reward = reward;
+          } else {
+            m.factionSlots.push({ factionId, status, reward });
+          }
           syncJsonEditor();
           renderAll();
         });
@@ -2441,13 +2485,19 @@
         const fac = factionById(s.factionId);
         const st = (s.status || "Open").toLowerCase();
         const badgeCls = st === "claimed" ? "claimed" : st === "completed" ? "completed" : "open";
+        const rewardHtml = s.reward
+          ? `<div style="font-size:0.78rem; color:var(--text-soft); padding-left:16px;">Faction Reward: <strong style="color:var(--text);">${s.reward}</strong></div>`
+          : "";
         return `
-          <div class="slot-row">
-            <span class="slot-faction">
-              <span class="swatch" style="background:${fac.color}; margin-right:0;"></span>
-              <span>${fac.name}</span>
-            </span>
-            <span class="slot-badge ${badgeCls}">${s.status || "Open"}</span>
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <div class="slot-row">
+              <span class="slot-faction">
+                <span class="swatch" style="background:${fac.color}; margin-right:0;"></span>
+                <span>${fac.name}</span>
+              </span>
+              <span class="slot-badge ${badgeCls}">${s.status || "Open"}</span>
+            </div>
+            ${rewardHtml}
           </div>
         `;
       }).join("");
@@ -3047,7 +3097,7 @@
         missions: [{
           id: `${key}-main-${Date.now()}`, role: "Main Battle", title: `${name} — Main Engagement`,
           format: "2,000 pts", status: "Open",
-          factionSlots: [{ factionId: "any", status: "Open" }, { factionId: "any", status: "Open" }],
+          factionSlots: [{ factionId: "any", status: "Open", reward: "" }, { factionId: "any", status: "Open", reward: "" }],
           buff: "Victor claims strategic control and closes the Operation."
         }]
       };
@@ -3145,8 +3195,8 @@
         document.getElementById("save-mission-btn").textContent = "Save Mission";
       } else {
         const defaultSlots = (op.presentFactions || []).length
-          ? op.presentFactions.map((pf) => ({ factionId: pf.factionId, status: "Open" }))
-          : [{ factionId: "any", status: "Open" }];
+          ? op.presentFactions.map((pf) => ({ factionId: pf.factionId, status: "Open", reward: "" }))
+          : [{ factionId: "any", status: "Open", reward: "" }];
         op.missions.push({ id: `${slugify(title)}-${Date.now().toString().slice(-4)}`, role, title, format, status, factionSlots: defaultSlots, buff });
       }
       document.getElementById("new-m-title").value = "";
