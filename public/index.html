@@ -107,6 +107,35 @@
     button.danger-btn:hover { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); }
     button.small { padding: 4px 9px; font-size: 0.8rem; }
 
+    .gm-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .gm-tabs button.active {
+      background: var(--gm);
+      border-color: var(--gm);
+      color: #111;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--inset);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .mode-switch button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
     .flow-strip {
       display: flex;
       flex-wrap: wrap;
@@ -713,7 +742,7 @@
 
     .gm-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 14px;
     }
 
@@ -948,18 +977,28 @@
     <div class="card">
       <div class="card-header">
         <h2>High Command GM Workbench</h2>
-        <span class="pill gm">Click Map to Set Coords</span>
-      </div>
-      <div class="callout gm-note" id="gm-coord-banner">
-        <strong>Map Coordinate Helper:</strong> Click anywhere on the active map above to populate X/Y coordinates below, or edit/link images on the selected node.
+        <div class="gm-tabs" role="tablist" aria-label="GM Workbench Panels">
+          <button class="small active" data-gm-tab="map">Map &amp; Node Builder</button>
+          <button class="small" data-gm-tab="factions">Factions &amp; Theater Control</button>
+          <button class="small" data-gm-tab="ops">Operations &amp; Missions</button>
+        </div>
       </div>
 
-      <div class="gm-grid">
-        <!-- 1. ADD LAYER NODES + FACTIONS -->
+      <div class="callout gm-note" id="gm-coord-banner">
+        <strong>Map Coordinate Helper:</strong> Click anywhere on the active map above to populate X/Y coordinates, or use <strong>Use Captured X/Y</strong> in the builder.
+      </div>
+
+      <!-- TAB 1: MERGED MAP & NODE BUILDER -->
+      <div class="gm-grid" id="gm-tab-map">
         <div class="gm-box">
-          <h3>Add Map Node or Planet</h3>
-          <div class="field-row">
-            <label for="new-item-type">Node / Entity Type</label>
+          <h3>Map &amp; Node Builder</h3>
+          <div class="mode-switch" role="group" aria-label="Node Builder Mode">
+            <button type="button" class="small active" id="mode-edit-node-btn">Edit Selected</button>
+            <button type="button" class="small" id="mode-create-node-btn">Create New</button>
+          </div>
+
+          <div class="field-row hidden" id="create-node-type-row">
+            <label for="new-item-type">Entity Type</label>
             <select id="new-item-type">
               <option value="sector">Sector / Sub-Sector (on Galaxy Map)</option>
               <option value="system">System (in selected Sector / Sub-Sector)</option>
@@ -967,40 +1006,114 @@
               <option value="theater">Active Theater (on selected Planet)</option>
             </select>
           </div>
-          <div class="field-row" id="new-item-faction-row">
-            <label for="new-item-faction">Controlling Faction (Active Theaters only)</label>
-            <select id="new-item-faction"></select>
-          </div>
+
           <div class="field-row">
-            <label for="new-item-name">Name</label>
-            <input id="new-item-name" type="text" placeholder="e.g., Armageddon Sector or Calinos System" />
+            <label for="node-builder-name" id="node-builder-name-label">Selected Node Name</label>
+            <input id="node-builder-name" type="text" placeholder="e.g., Furnace-Gate 9 or Calinos System" />
           </div>
-          <div class="field-row">
-            <label for="new-item-image">Map Image URL / Path (optional)</label>
-            <input id="new-item-image" type="text" placeholder="e.g., ./assets/map.png or https://..." />
-          </div>
+
           <div class="inline-2">
             <div class="field-row">
-              <label for="new-item-x">Map X (0–760)</label>
-              <input id="new-item-x" type="number" value="380" />
+              <label for="node-builder-x">Map X (0–760)</label>
+              <input id="node-builder-x" type="number" value="380" />
             </div>
             <div class="field-row">
-              <label for="new-item-y">Map Y (0–440)</label>
-              <input id="new-item-y" type="number" value="220" />
+              <label for="node-builder-y">Map Y (0–440)</label>
+              <input id="node-builder-y" type="number" value="220" />
             </div>
           </div>
-          <div class="field-row">
-            <label for="new-item-op">Assign Operation (Active Theaters only)</label>
+
+          <div class="field-row" id="node-builder-subtitle-row">
+            <label for="node-builder-subtitle">Subtitle / Classification</label>
+            <input id="node-builder-subtitle" type="text" placeholder="e.g., Volcanic Ash-Waste World" />
+          </div>
+
+          <div class="field-row" id="node-builder-summary-row">
+            <label for="node-builder-summary">Summary / Brief</label>
+            <input id="node-builder-summary" type="text" placeholder="Short description for inspector" />
+          </div>
+
+          <div class="field-row hidden" id="create-theater-faction-row">
+            <label for="new-item-faction">Initial Controlling Faction (Theaters only)</label>
+            <select id="new-item-faction"></select>
+          </div>
+
+          <div class="field-row hidden" id="create-theater-op-row">
+            <label for="new-item-op">Assign Operation (Theaters only)</label>
             <select id="new-item-op"></select>
           </div>
+
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="primary small" id="add-item-btn">Create Item</button>
+            <button class="primary small" id="save-builder-node-btn">Save Node Changes</button>
+            <button class="small" id="grab-captured-coords-btn">Use Captured X/Y</button>
             <button class="small danger-btn" id="delete-selected-btn">Delete Selected</button>
           </div>
+        </div>
 
-          <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;" />
+        <div class="gm-box">
+          <h3>Layer &amp; Node Map Images</h3>
+          <div class="field-row">
+            <label for="edit-galaxy-image">Galaxy Map Image URL / Path</label>
+            <input id="edit-galaxy-image" type="text" placeholder="e.g., ./assets/galaxy.png or https://..." />
+          </div>
+          <div class="field-row">
+            <label for="edit-layer-image" id="edit-layer-image-label">Active Layer / Node Map Image URL</label>
+            <input id="edit-layer-image" type="text" placeholder="e.g., ./assets/calinos.png or https://..." />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="primary small" id="save-images-btn">Save Map Images</button>
+          </div>
+        </div>
+      </div>
 
-          <h3>Add New Faction</h3>
+      <!-- TAB 2: FACTIONS & THEATER CONTROL (WITH THEATER PICKER) -->
+      <div class="gm-grid hidden" id="gm-tab-factions">
+        <div class="gm-box">
+          <h3>Theater Control &amp; Links</h3>
+          <div class="field-row">
+            <label for="gm-theater-planet-select">Planet</label>
+            <select id="gm-theater-planet-select"></select>
+          </div>
+          <div class="field-row">
+            <label for="gm-theater-picker-select">Active Theater Picker</label>
+            <select id="gm-theater-picker-select"></select>
+          </div>
+
+          <div id="theater-control-fields">
+            <div class="field-row">
+              <label for="edit-control-status">Control State</label>
+              <select id="edit-control-status">
+                <option value="controlled">Controlled</option>
+                <option value="contested">Contested Zone</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="edit-primary-faction">Controlling Faction</label>
+              <select id="edit-primary-faction"></select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="primary small" id="save-control-btn">Update Theater Control</button>
+              <button class="small" id="jump-to-theater-btn">Focus on Planet Map</button>
+            </div>
+          </div>
+          <div id="theater-control-disabled-note" class="callout gm-note hidden" style="margin-bottom:10px;">
+            This planet has no theaters yet. Use <strong>Map &amp; Node Builder &rarr; Create New</strong> to add a theater.
+          </div>
+
+          <hr style="border:0; border-top:1px solid var(--border); margin:10px 0;" />
+
+          <div class="field-row">
+            <label for="link-target-select">Connect in Current Layer</label>
+            <select id="link-target-select"></select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="small" id="add-link-btn">Add Link</button>
+            <button class="small danger-btn" id="remove-link-btn">Remove Link</button>
+          </div>
+        </div>
+
+        <div class="gm-box">
+          <h3>Campaign Factions</h3>
           <div class="inline-faction">
             <div class="field-row" style="margin-bottom:0;">
               <label for="new-faction-name">Faction Name</label>
@@ -1015,82 +1128,13 @@
             <button class="small primary" id="add-faction-btn">Add Faction</button>
           </div>
 
-          <div class="gm-subhead">Campaign Factions</div>
+          <div class="gm-subhead">Active Factions</div>
           <div class="present-factions-list" id="gm-factions-list"></div>
         </div>
+      </div>
 
-        <!-- 2. EDIT SELECTED NODE, MAP IMAGES, THEATER CONTROL & LINKS -->
-        <div class="gm-box">
-          <h3>Edit Selected Node &amp; Map Images</h3>
-          <div class="field-row">
-            <label for="edit-node-name">Selected Node Name</label>
-            <input id="edit-node-name" type="text" placeholder="Node name" />
-          </div>
-          <div class="inline-2">
-            <div class="field-row">
-              <label for="edit-node-x">Node X (0–760)</label>
-              <input id="edit-node-x" type="number" />
-            </div>
-            <div class="field-row">
-              <label for="edit-node-y">Node Y (0–440)</label>
-              <input id="edit-node-y" type="number" />
-            </div>
-          </div>
-          <div class="field-row">
-            <label for="edit-node-subtitle">Subtitle / Classification</label>
-            <input id="edit-node-subtitle" type="text" placeholder="e.g., Volcanic Ash-Waste World" />
-          </div>
-          <div class="field-row">
-            <label for="edit-node-summary">Summary / Brief</label>
-            <input id="edit-node-summary" type="text" placeholder="Short description for inspector" />
-          </div>
-          <div class="field-row">
-            <label for="edit-galaxy-image">Galaxy Map Image URL / Path</label>
-            <input id="edit-galaxy-image" type="text" placeholder="e.g., ./assets/galaxy.png or https://..." />
-          </div>
-          <div class="field-row">
-            <label for="edit-layer-image">Active Map Image URL / Path (Current Layer / Node)</label>
-            <input id="edit-layer-image" type="text" placeholder="e.g., ./assets/sector-system-planet.png or https://..." />
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <button class="primary small" id="save-node-edit-btn">Save Node &amp; Images</button>
-            <button class="small" id="grab-captured-coords-btn">Use Captured X/Y</button>
-          </div>
-
-          <hr style="border:0; border-top:1px solid var(--border); margin:10px 0;" />
-
-          <h3>Theater Control &amp; Links</h3>
-          <div id="theater-control-fields">
-            <div class="field-row">
-              <label for="edit-control-status">Control State (Selected Theater)</label>
-              <select id="edit-control-status">
-                <option value="controlled">Controlled</option>
-                <option value="contested">Contested Zone</option>
-              </select>
-            </div>
-            <div class="field-row">
-              <label for="edit-primary-faction">Controlling Faction (Selected Theater)</label>
-              <select id="edit-primary-faction"></select>
-            </div>
-            <div style="margin-bottom:8px;">
-              <button class="primary small" id="save-control-btn">Update Theater Control</button>
-            </div>
-            <hr style="border:0; border-top:1px solid var(--border); margin:10px 0;" />
-          </div>
-          <div id="theater-control-disabled-note" class="callout gm-note hidden" style="margin-bottom:10px;">
-            Switch to <strong>Planet</strong> view and select a Theater to edit its faction control or contested status.
-          </div>
-          <div class="field-row">
-            <label for="link-target-select">Connect in Current Layer</label>
-            <select id="link-target-select"></select>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="small" id="add-link-btn">Add Link</button>
-            <button class="small danger-btn" id="remove-link-btn">Remove Link</button>
-          </div>
-        </div>
-
-        <!-- 3. OPERATION EDITOR, COMPLETION & PRESENT FACTIONS -->
+      <!-- TAB 3: OPERATIONS & MISSIONS -->
+      <div class="gm-grid hidden" id="gm-tab-ops">
         <div class="gm-box">
           <h3>Create / Edit / Delete Operation</h3>
           <div class="field-row">
@@ -1117,11 +1161,11 @@
           </div>
           <div class="field-row">
             <label for="op-edit-flavor">Flavor Text / Narrative Brief</label>
-            <textarea id="op-edit-flavor" class="field-textarea" placeholder="e.g., Ash-storms howl across Furnace-Gate 9 as relief columns push through the slag-line..."></textarea>
+            <textarea id="op-edit-flavor" class="field-textarea" placeholder="e.g., Ash-storms howl across Furnace-Gate 9..."></textarea>
           </div>
           <div class="field-row">
             <label for="op-edit-outcome">Winner Outcome / Aftermath</label>
-            <input id="op-edit-outcome" type="text" placeholder="e.g., Iron Vanguard secures Furnace-Gate 9 and opens the promethium rail." />
+            <input id="op-edit-outcome" type="text" placeholder="e.g., Iron Vanguard secures Furnace-Gate 9." />
           </div>
           <label class="checkbox-row" for="op-edit-completed">
             <input id="op-edit-completed" type="checkbox" />
@@ -1147,7 +1191,6 @@
           <div class="present-factions-list" id="gm-present-factions-list"></div>
         </div>
 
-        <!-- 4. MISSIONS, FACTION SLOTS & MAP SCARS -->
         <div class="gm-box">
           <h3>Missions, Faction Slots &amp; Scars</h3>
           <div class="field-row">
@@ -1546,6 +1589,8 @@
       data: structuredClone(DEFAULT_DATA),
       view: "galaxy",
       gmMode: false,
+      gmTab: "map", // "map" | "factions" | "ops"
+      nodeBuilderMode: "edit", // "edit" | "create"
       selectedSectorId: "armageddon-sector",
       selectedSystemId: "calinos-system",
       selectedPlanetId: "calinos",
@@ -1589,6 +1634,18 @@
     }
     function getNode(planet = getPlanet()) {
       return (planet?.nodes || []).find((n) => n.id === state.selectedNodeId) || planet?.nodes?.[0] || null;
+    }
+
+    function getAllPlanetsWithContext() {
+      const out = [];
+      for (const sec of state.data.sectors || []) {
+        for (const sys of getSectorSystems(sec)) {
+          for (const pl of sys.planets || []) {
+            out.push({ sec, sys, pl });
+          }
+        }
+      }
+      return out;
     }
 
     function getActiveEditableTarget() {
@@ -1696,6 +1753,13 @@
       gmBtn.textContent = state.gmMode ? "GM Mode: ON" : "GM Mode: OFF";
       document.getElementById("gm-panel").classList.toggle("hidden", !state.gmMode);
       document.getElementById("map-box").classList.toggle("gm-placing", state.gmMode);
+
+      document.querySelectorAll("[data-gm-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-gm-tab") === state.gmTab);
+      });
+      document.getElementById("gm-tab-map").classList.toggle("hidden", state.gmTab !== "map");
+      document.getElementById("gm-tab-factions").classList.toggle("hidden", state.gmTab !== "factions");
+      document.getElementById("gm-tab-ops").classList.toggle("hidden", state.gmTab !== "ops");
 
       document.getElementById("faction-legend").innerHTML =
         state.data.factions
@@ -1987,6 +2051,77 @@
       });
     }
 
+    function renderNodeBuilderCard() {
+      const isCreate = state.nodeBuilderMode === "create";
+      document.getElementById("mode-edit-node-btn").classList.toggle("active", !isCreate);
+      document.getElementById("mode-create-node-btn").classList.toggle("active", isCreate);
+
+      document.getElementById("create-node-type-row").classList.toggle("hidden", !isCreate);
+      document.getElementById("node-builder-subtitle-row").classList.toggle("hidden", isCreate);
+      document.getElementById("node-builder-summary-row").classList.toggle("hidden", isCreate);
+
+      const createType = document.getElementById("new-item-type").value;
+      document.getElementById("create-theater-faction-row").classList.toggle("hidden", !(isCreate && createType === "theater"));
+      document.getElementById("create-theater-op-row").classList.toggle("hidden", !(isCreate && createType === "theater"));
+
+      const saveBtn = document.getElementById("save-builder-node-btn");
+      const nameLabel = document.getElementById("node-builder-name-label");
+
+      if (isCreate) {
+        nameLabel.textContent = "New Node Name";
+        saveBtn.textContent = "Create Node";
+      } else {
+        const target = getActiveEditableTarget();
+        nameLabel.textContent = `Selected Node (${state.view.toUpperCase()})`;
+        saveBtn.textContent = "Save Node Changes";
+        document.getElementById("node-builder-name").value = target?.name || "";
+        document.getElementById("node-builder-x").value = target?.x ?? 380;
+        document.getElementById("node-builder-y").value = target?.y ?? 220;
+        document.getElementById("node-builder-subtitle").value = target?.subtitle || "";
+        document.getElementById("node-builder-summary").value = target?.summary || "";
+      }
+
+      const layerBackdropTarget = getActiveLayerBackdropTarget();
+      document.getElementById("edit-galaxy-image").value = state.data.galaxyMapImage || "";
+      document.getElementById("edit-layer-image").value = layerBackdropTarget?.mapImage || "";
+    }
+
+    function renderTheaterPickerAndControl() {
+      const planetSelect = document.getElementById("gm-theater-planet-select");
+      const pickerSelect = document.getElementById("gm-theater-picker-select");
+      const allPlanets = getAllPlanetsWithContext();
+
+      const sec = getSector();
+      const sys = getSystem(sec);
+      const pl = getPlanet(sys);
+
+      planetSelect.innerHTML = allPlanets.map(({ sec: s, sys: y, pl: p }) =>
+        `<option value="${s.id}::${y.id}::${p.id}">${p.name} (${y.name})</option>`
+      ).join("");
+      if (sec && sys && pl) {
+        planetSelect.value = `${sec.id}::${sys.id}::${pl.id}`;
+      }
+
+      const theaters = pl?.nodes || [];
+      const nd = getNode(pl);
+      pickerSelect.innerHTML = theaters.length
+        ? theaters.map((n) => `<option value="${n.id}">${n.name} — ${n.controlStatus === "contested" ? "Contested" : "Controlled"}</option>`).join("")
+        : `<option value="">No theaters on planet</option>`;
+      if (nd) pickerSelect.value = nd.id;
+
+      const hasTheater = Boolean(nd);
+      document.getElementById("theater-control-fields").classList.toggle("hidden", !hasTheater);
+      document.getElementById("theater-control-disabled-note").classList.toggle("hidden", hasTheater);
+
+      if (hasTheater) {
+        document.getElementById("edit-control-status").value = nd.controlStatus || "controlled";
+        document.getElementById("edit-primary-faction").value = nd.controllerFaction || state.data.factions[0]?.id || "";
+        if (nd.operationId && state.data.operations[nd.operationId]) {
+          state.gmSelectedOpKey = nd.operationId;
+        }
+      }
+    }
+
     function renderGmSelectors() {
       const factionOptions = state.data.factions
         .map((f) => `<option value="${f.id}">${f.name}</option>`)
@@ -1997,29 +2132,18 @@
       document.getElementById("gm-present-faction-select").innerHTML = factionOptions;
       renderFactionsGmList();
 
-      const newType = document.getElementById("new-item-type").value;
-      document.getElementById("new-item-faction-row").classList.toggle("hidden", newType !== "theater");
-
       const opSelect = document.getElementById("new-item-op");
       const opEntries = Object.entries(state.data.operations || {});
       opSelect.innerHTML = `<option value="">None (Standby Theater)</option>` +
         opEntries.map(([key, op]) => `<option value="${key}">${getOpName(op)}</option>`).join("");
 
+      renderNodeBuilderCard();
+      renderTheaterPickerAndControl();
+
       const sec = getSector();
       const sys = getSystem(sec);
       const pl = getPlanet(sys);
       const nd = getNode(pl);
-      const target = getActiveEditableTarget();
-      const layerBackdropTarget = getActiveLayerBackdropTarget();
-
-      document.getElementById("edit-node-name").value = target?.name || "";
-      document.getElementById("edit-node-x").value = target?.x ?? 380;
-      document.getElementById("edit-node-y").value = target?.y ?? 220;
-      document.getElementById("edit-node-subtitle").value = target?.subtitle || "";
-      document.getElementById("edit-node-summary").value = target?.summary || "";
-      document.getElementById("edit-galaxy-image").value = state.data.galaxyMapImage || "";
-      document.getElementById("edit-layer-image").value = layerBackdropTarget?.mapImage || "";
-
       const linkSelect = document.getElementById("link-target-select");
       let candidates = [];
       if (state.view === "galaxy") {
@@ -2032,18 +2156,6 @@
         candidates = (pl?.nodes || []).filter((x) => x.id !== nd?.id).map((x) => ({ id: x.id, label: `${x.name} (Theater)` }));
       }
       linkSelect.innerHTML = candidates.map((c) => `<option value="${c.id}">${c.label}</option>`).join("") || `<option value="">No peer nodes</option>`;
-
-      const isTheaterLayer = state.view === "planet" && Boolean(nd);
-      document.getElementById("theater-control-fields").classList.toggle("hidden", !isTheaterLayer);
-      document.getElementById("theater-control-disabled-note").classList.toggle("hidden", isTheaterLayer);
-
-      if (isTheaterLayer) {
-        document.getElementById("edit-control-status").value = nd.controlStatus || "controlled";
-        document.getElementById("edit-primary-faction").value = nd.controllerFaction || state.data.factions[0]?.id || "";
-      }
-      if (nd?.operationId && state.data.operations[nd.operationId]) {
-        state.gmSelectedOpKey = nd.operationId;
-      }
 
       renderPresentFactionsGmList();
     }
@@ -2118,13 +2230,14 @@
         const nodes = renderStructuralNodesSvg(
           state.data.sectors,
           sec?.id,
-          (id) => { state.selectedSectorId = id; renderAll(); },
+          (id) => { state.selectedSectorId = id; state.nodeBuilderMode = "edit"; renderAll(); },
           (id) => {
             state.selectedSectorId = id;
             const nextSec = getSector();
             const nextSys = getSystem(nextSec);
             if (nextSys) state.selectedSystemId = nextSys.id;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             state.view = "sector";
             renderAll();
           },
@@ -2132,13 +2245,14 @@
         );
         svg.innerHTML = `${backdrop}${links}${nodes}`;
         bindNodeEvents(
-          (id) => { state.selectedSectorId = id; renderAll(); },
+          (id) => { state.selectedSectorId = id; state.nodeBuilderMode = "edit"; renderAll(); },
           (id) => {
             state.selectedSectorId = id;
             const nextSec = getSector();
             const nextSys = getSystem(nextSec);
             if (nextSys) state.selectedSystemId = nextSys.id;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             state.view = "sector";
             renderAll();
           }
@@ -2152,13 +2266,14 @@
         const nodes = renderStructuralNodesSvg(
           systems,
           sys?.id,
-          (id) => { state.selectedSystemId = id; renderAll(); },
+          (id) => { state.selectedSystemId = id; state.nodeBuilderMode = "edit"; renderAll(); },
           (id) => {
             state.selectedSystemId = id;
             const nextSys = getSystem(sec);
             const nextPl = getPlanet(nextSys);
             if (nextPl) state.selectedPlanetId = nextPl.id;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             state.view = "system";
             renderAll();
           },
@@ -2166,13 +2281,14 @@
         );
         svg.innerHTML = `${backdrop}${links}${nodes}`;
         bindNodeEvents(
-          (id) => { state.selectedSystemId = id; renderAll(); },
+          (id) => { state.selectedSystemId = id; state.nodeBuilderMode = "edit"; renderAll(); },
           (id) => {
             state.selectedSystemId = id;
             const nextSys = getSystem(sec);
             const nextPl = getPlanet(nextSys);
             if (nextPl) state.selectedPlanetId = nextPl.id;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             state.view = "system";
             renderAll();
           }
@@ -2190,6 +2306,7 @@
             const nextPl = getPlanet(sys);
             state.selectedNodeId = nextPl?.nodes?.[0]?.id || null;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             renderAll();
           },
           (id) => {
@@ -2197,6 +2314,7 @@
             const nextPl = getPlanet(sys);
             state.selectedNodeId = nextPl?.nodes?.[0]?.id || null;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             state.view = "planet";
             renderAll();
           },
@@ -2209,6 +2327,7 @@
             const nextPl = getPlanet(sys);
             state.selectedNodeId = nextPl?.nodes?.[0]?.id || null;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             renderAll();
           },
           (id) => {
@@ -2216,6 +2335,7 @@
             const nextPl = getPlanet(sys);
             state.selectedNodeId = nextPl?.nodes?.[0]?.id || null;
             state.inspectedOpKey = null;
+            state.nodeBuilderMode = "edit";
             state.view = "planet";
             renderAll();
           }
@@ -2247,6 +2367,7 @@
         bindNodeEvents((id) => {
           state.selectedNodeId = id;
           state.inspectedOpKey = null;
+          state.nodeBuilderMode = "edit";
           renderAll();
         });
       }
@@ -2617,70 +2738,73 @@
       }
     }
 
+    // GM Tabs & Node Builder Mode
+    document.querySelectorAll("[data-gm-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.gmTab = btn.getAttribute("data-gm-tab");
+        renderHeader();
+      });
+    });
+
+    document.getElementById("mode-edit-node-btn").addEventListener("click", () => {
+      state.nodeBuilderMode = "edit";
+      renderNodeBuilderCard();
+    });
+
+    document.getElementById("mode-create-node-btn").addEventListener("click", () => {
+      state.nodeBuilderMode = "create";
+      document.getElementById("node-builder-name").value = "";
+      renderNodeBuilderCard();
+    });
+
+    document.getElementById("new-item-type").addEventListener("change", () => {
+      renderNodeBuilderCard();
+    });
+
+    // Map coordinate capture
     document.getElementById("map-svg").addEventListener("click", (e) => {
       if (!state.gmMode) return;
       const svg = e.currentTarget;
       const rect = svg.getBoundingClientRect();
       const x = Math.round(((e.clientX - rect.left) / rect.width) * 760);
       const y = Math.round(((e.clientY - rect.top) / rect.height) * 440);
-      document.getElementById("new-item-x").value = x;
-      document.getElementById("new-item-y").value = y;
+      document.getElementById("node-builder-x").value = x;
+      document.getElementById("node-builder-y").value = y;
       document.getElementById("gm-coord-banner").innerHTML =
-        `<strong>Captured Coordinates:</strong> X = <strong>${x}</strong>, Y = <strong>${y}</strong>. Click <strong>Use Captured X/Y</strong> to move the selected node or <strong>Create Item</strong> for a new one.`;
+        `<strong>Captured Coordinates:</strong> X = <strong>${x}</strong>, Y = <strong>${y}</strong>. Click <strong>Save Node Changes</strong> to move the selected node, or switch to <strong>Create New</strong>.`;
     });
 
     document.getElementById("grab-captured-coords-btn").addEventListener("click", () => {
-      document.getElementById("edit-node-x").value = document.getElementById("new-item-x").value;
-      document.getElementById("edit-node-y").value = document.getElementById("new-item-y").value;
-    });
-
-    document.getElementById("save-node-edit-btn").addEventListener("click", () => {
       const target = getActiveEditableTarget();
-      const layerBackdropTarget = getActiveLayerBackdropTarget();
-      const nextName = document.getElementById("edit-node-name").value.trim();
-      if (target) {
-        if (nextName) target.name = nextName;
-        target.x = Number(document.getElementById("edit-node-x").value) || 380;
-        target.y = Number(document.getElementById("edit-node-y").value) || 220;
-        target.subtitle = document.getElementById("edit-node-subtitle").value.trim();
-        target.summary = document.getElementById("edit-node-summary").value.trim();
-      }
-      state.data.galaxyMapImage = document.getElementById("edit-galaxy-image").value.trim();
-      if (layerBackdropTarget) {
-        layerBackdropTarget.mapImage = document.getElementById("edit-layer-image").value.trim();
-      }
+      if (!target) return;
+      target.x = Number(document.getElementById("node-builder-x").value) || 380;
+      target.y = Number(document.getElementById("node-builder-y").value) || 220;
       syncJsonEditor();
       renderAll();
     });
 
-    document.getElementById("new-item-type").addEventListener("change", () => {
-      renderGmSelectors();
-    });
+    document.getElementById("save-builder-node-btn").addEventListener("click", () => {
+      const name = document.getElementById("node-builder-name").value.trim();
+      const x = Number(document.getElementById("node-builder-x").value) || 380;
+      const y = Number(document.getElementById("node-builder-y").value) || 220;
 
-    document.getElementById("add-faction-btn").addEventListener("click", () => {
-      const nameInput = document.getElementById("new-faction-name");
-      const colorInput = document.getElementById("new-faction-color");
-      const name = nameInput.value.trim();
+      if (state.nodeBuilderMode === "edit") {
+        const target = getActiveEditableTarget();
+        if (!target) return;
+        if (name) target.name = name;
+        target.x = x;
+        target.y = y;
+        target.subtitle = document.getElementById("node-builder-subtitle").value.trim();
+        target.summary = document.getElementById("node-builder-summary").value.trim();
+        syncJsonEditor();
+        renderAll();
+        return;
+      }
+
       if (!name) return;
-      let id = slugify(name);
-      let c = 2;
-      while (state.data.factions.some((f) => f.id === id)) id = `${slugify(name)}-${c++}`;
-      state.data.factions.push({ id, name, color: colorInput.value || "#22c55e" });
-      nameInput.value = "";
-      syncJsonEditor();
-      renderAll();
-    });
-
-    document.getElementById("add-item-btn").addEventListener("click", () => {
       const type = document.getElementById("new-item-type").value;
-      const name = document.getElementById("new-item-name").value.trim();
-      const mapImage = document.getElementById("new-item-image").value.trim();
       const faction = document.getElementById("new-item-faction").value;
-      const x = Number(document.getElementById("new-item-x").value) || 380;
-      const y = Number(document.getElementById("new-item-y").value) || 220;
       const opKey = document.getElementById("new-item-op").value || null;
-      if (!name) return;
-
       const id = slugify(name);
       const sec = getSector();
       const sys = getSystem(sec);
@@ -2689,7 +2813,7 @@
       if (type === "sector") {
         state.data.sectors.push({
           id, name, subtitle: "Campaign Sector / Sub-Sector",
-          mapImage, x, y, radius: 36, summary: "", systemLinks: [], systems: []
+          mapImage: "", x, y, radius: 36, summary: "", systemLinks: [], systems: []
         });
         state.selectedSectorId = id;
         state.view = "galaxy";
@@ -2697,7 +2821,7 @@
         sec.systems = sec.systems || [];
         sec.systems.push({
           id, name, subtitle: "Campaign System",
-          mapImage, x, y, radius: 30, summary: "", planetLinks: [], planets: []
+          mapImage: "", x, y, radius: 30, summary: "", planetLinks: [], planets: []
         });
         state.selectedSystemId = id;
         state.view = "sector";
@@ -2705,21 +2829,31 @@
         sys.planets = sys.planets || [];
         sys.planets.push({
           id, name, subtitle: "Campaign World", status: "Active Theater",
-          mapImage, x, y, radius: 34, summary: "", nodeLinks: [], nodes: []
+          mapImage: "", x, y, radius: 34, summary: "", nodeLinks: [], nodes: []
         });
         state.selectedPlanetId = id;
         state.view = "system";
       } else if (type === "theater" && pl) {
         pl.nodes = pl.nodes || [];
         pl.nodes.push({
-          id, name, mapImage, x, y, controlStatus: "controlled", controllerFaction: faction, operationId: opKey, scars: []
+          id, name, mapImage: "", x, y, controlStatus: "controlled", controllerFaction: faction, operationId: opKey, scars: []
         });
         state.selectedNodeId = id;
         state.view = "planet";
       }
 
-      document.getElementById("new-item-name").value = "";
-      document.getElementById("new-item-image").value = "";
+      state.nodeBuilderMode = "edit";
+      document.getElementById("node-builder-name").value = "";
+      syncJsonEditor();
+      renderAll();
+    });
+
+    document.getElementById("save-images-btn").addEventListener("click", () => {
+      state.data.galaxyMapImage = document.getElementById("edit-galaxy-image").value.trim();
+      const layerBackdropTarget = getActiveLayerBackdropTarget();
+      if (layerBackdropTarget) {
+        layerBackdropTarget.mapImage = document.getElementById("edit-layer-image").value.trim();
+      }
       syncJsonEditor();
       renderAll();
     });
@@ -2734,12 +2868,8 @@
         state.data.sectors = state.data.sectors.filter((s) => s.id !== sec.id);
         state.data.galaxyLinks = (state.data.galaxyLinks || []).filter(([a, b]) => a !== sec.id && b !== sec.id);
       } else if (state.view === "sector" && sec && sys) {
-        if (Array.isArray(sec.systems)) {
-          sec.systems = sec.systems.filter((s) => s.id !== sys.id);
-        }
-        for (const ss of sec.subsectors || []) {
-          ss.systems = (ss.systems || []).filter((s) => s.id !== sys.id);
-        }
+        if (Array.isArray(sec.systems)) sec.systems = sec.systems.filter((s) => s.id !== sys.id);
+        for (const ss of sec.subsectors || []) ss.systems = (ss.systems || []).filter((s) => s.id !== sys.id);
         sec.systemLinks = (sec.systemLinks || []).filter(([a, b]) => a !== sys.id && b !== sys.id);
       } else if (state.view === "system" && sys && pl) {
         sys.planets = sys.planets.filter((p) => p.id !== pl.id);
@@ -2753,11 +2883,51 @@
       renderAll();
     });
 
+    // Theater Picker & Control
+    document.getElementById("gm-theater-planet-select").addEventListener("change", (e) => {
+      const [secId, sysId, plId] = e.target.value.split("::");
+      state.selectedSectorId = secId;
+      state.selectedSystemId = sysId;
+      state.selectedPlanetId = plId;
+      const pl = getPlanet(getSystem(getSector()));
+      state.selectedNodeId = pl?.nodes?.[0]?.id || null;
+      state.inspectedOpKey = null;
+      renderAll();
+    });
+
+    document.getElementById("gm-theater-picker-select").addEventListener("change", (e) => {
+      const nodeId = e.target.value;
+      if (!nodeId) return;
+      state.selectedNodeId = nodeId;
+      state.inspectedOpKey = null;
+      renderAll();
+    });
+
+    document.getElementById("jump-to-theater-btn").addEventListener("click", () => {
+      state.view = "planet";
+      state.inspectedOpKey = null;
+      renderAll();
+    });
+
     document.getElementById("save-control-btn").addEventListener("click", () => {
       const nd = getNode();
-      if (state.view !== "planet" || !nd) return;
+      if (!nd) return;
       nd.controlStatus = document.getElementById("edit-control-status").value;
       nd.controllerFaction = document.getElementById("edit-primary-faction").value;
+      syncJsonEditor();
+      renderAll();
+    });
+
+    document.getElementById("add-faction-btn").addEventListener("click", () => {
+      const nameInput = document.getElementById("new-faction-name");
+      const colorInput = document.getElementById("new-faction-color");
+      const name = nameInput.value.trim();
+      if (!name) return;
+      let id = slugify(name);
+      let c = 2;
+      while (state.data.factions.some((f) => f.id === id)) id = `${slugify(name)}-${c++}`;
+      state.data.factions.push({ id, name, color: colorInput.value || "#22c55e" });
+      nameInput.value = "";
       syncJsonEditor();
       renderAll();
     });
@@ -2793,6 +2963,7 @@
     document.getElementById("add-link-btn").addEventListener("click", () => modifyCurrentLayerLink(true));
     document.getElementById("remove-link-btn").addEventListener("click", () => modifyCurrentLayerLink(false));
 
+    // Operations & Missions
     document.getElementById("gm-op-target-select").addEventListener("change", (e) => {
       state.gmSelectedOpKey = e.target.value;
       if (state.inspectedOpKey) state.inspectedOpKey = e.target.value;
@@ -2951,6 +3122,7 @@
       renderAll();
     });
 
+    // Export, Views, GM Mode & JSON
     document.getElementById("export-json-btn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -2965,6 +3137,7 @@
       document.getElementById(`btn-${v}-view`).addEventListener("click", () => {
         state.view = v;
         state.inspectedOpKey = null;
+        state.nodeBuilderMode = "edit";
         renderAll();
       });
     });
@@ -2998,6 +3171,7 @@
       state.view = "galaxy";
       state.inspectedOpKey = null;
       state.editingMissionId = null;
+      state.nodeBuilderMode = "edit";
       document.getElementById("save-mission-btn").textContent = "Save Mission";
       syncJsonEditor();
       renderAll();
