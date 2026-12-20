@@ -349,22 +349,30 @@
     .map-node:hover circle,
     .map-node.selected circle {
       stroke: #ffffff;
-      stroke-width: 3;
+      stroke-width: 3.5;
     }
 
     .map-label {
-      fill: var(--text);
+      fill: #f8fafc;
       font-size: 13px;
       font-weight: 700;
+      letter-spacing: 0.02em;
       pointer-events: none;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      paint-order: stroke fill;
+      stroke: rgba(8, 11, 16, 0.95);
+      stroke-width: 4.5px;
+      stroke-linejoin: round;
     }
 
     .map-sub {
-      fill: #cbd5e1;
+      fill: #e2e8f0;
       font-size: 11px;
+      font-weight: 600;
       pointer-events: none;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      paint-order: stroke fill;
+      stroke: rgba(8, 11, 16, 0.92);
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
     }
 
     .faction-legend {
@@ -846,6 +854,12 @@
       overflow-wrap: anywhere;
     }
 
+    .present-faction-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .manage-list {
       display: flex;
       flex-direction: column;
@@ -1116,7 +1130,7 @@
           <h3>Campaign Factions</h3>
           <div class="inline-faction">
             <div class="field-row" style="margin-bottom:0;">
-              <label for="new-faction-name">Faction Name</label>
+              <label for="new-faction-name" id="faction-form-label">Faction Name</label>
               <input id="new-faction-name" type="text" placeholder="e.g., Ash-Clad Auxilia" />
             </div>
             <div class="field-row" style="margin-bottom:0;">
@@ -1124,8 +1138,9 @@
               <input id="new-faction-color" type="color" value="#22c55e" />
             </div>
           </div>
-          <div style="margin-top:8px;">
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
             <button class="small primary" id="add-faction-btn">Add Faction</button>
+            <button class="small hidden" id="cancel-faction-edit-btn">Cancel Edit</button>
           </div>
 
           <div class="gm-subhead">Active Factions</div>
@@ -1589,15 +1604,16 @@
       data: structuredClone(DEFAULT_DATA),
       view: "galaxy",
       gmMode: false,
-      gmTab: "map", // "map" | "factions" | "ops"
-      nodeBuilderMode: "edit", // "edit" | "create"
+      gmTab: "map",
+      nodeBuilderMode: "edit",
       selectedSectorId: "armageddon-sector",
       selectedSystemId: "calinos-system",
       selectedPlanetId: "calinos",
       selectedNodeId: "furnace-gate-9",
       inspectedOpKey: null,
       gmSelectedOpKey: "assault-on-furnace-gate-9",
-      editingMissionId: null
+      editingMissionId: null,
+      editingFactionId: null
     };
 
     const slugify = (str) => str.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `item-${Date.now()}`;
@@ -1707,8 +1723,6 @@
 
     function renderHeadlineStrips() {
       const allTheaters = getAllPlanets().flatMap((p) => p.nodes || []);
-      const contestedCount = allTheaters.filter((n) => n.controlStatus === "contested").length;
-
       const closed = state.data.phase?.operationsClosed ?? 0;
       const quota = state.data.phase?.operationsQuota ?? 2;
 
@@ -1720,10 +1734,6 @@
         <div class="headline-metric">
           <span class="headline-metric-label">Relief &amp; Resupply Clock</span>
           <span class="headline-metric-value">${closed} / ${quota} Operations Completed</span>
-        </div>
-        <div class="headline-metric ${contestedCount ? "contested" : ""}">
-          <span class="headline-metric-label">Contested Theaters</span>
-          <span class="headline-metric-value">${contestedCount}</span>
         </div>
       `;
 
@@ -1998,6 +2008,15 @@
       });
     }
 
+    function resetFactionEditForm() {
+      state.editingFactionId = null;
+      document.getElementById("faction-form-label").textContent = "Faction Name";
+      document.getElementById("new-faction-name").value = "";
+      document.getElementById("new-faction-color").value = "#22c55e";
+      document.getElementById("add-faction-btn").textContent = "Add Faction";
+      document.getElementById("cancel-faction-edit-btn").classList.add("hidden");
+    }
+
     function removeFaction(factionId) {
       if (!factionId) return;
       state.data.factions = (state.data.factions || []).filter((f) => f.id !== factionId);
@@ -2022,6 +2041,10 @@
         }
       }
 
+      if (state.editingFactionId === factionId) {
+        resetFactionEditForm();
+      }
+
       syncJsonEditor();
       renderAll();
     }
@@ -2040,9 +2063,26 @@
             <span class="swatch" style="background:${f.color}"></span>
             <span><strong>${f.name}</strong></span>
           </div>
-          <button class="small danger-btn" data-remove-faction="${f.id}">Remove</button>
+          <div class="present-faction-actions">
+            <button class="small" data-edit-faction="${f.id}">Edit</button>
+            <button class="small danger-btn" data-remove-faction="${f.id}">Remove</button>
+          </div>
         </div>
       `).join("");
+
+      listEl.querySelectorAll("[data-edit-faction]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const fId = btn.getAttribute("data-edit-faction");
+          const fac = state.data.factions.find((f) => f.id === fId);
+          if (!fac) return;
+          state.editingFactionId = fac.id;
+          document.getElementById("faction-form-label").textContent = "Edit Faction Name";
+          document.getElementById("new-faction-name").value = fac.name;
+          document.getElementById("new-faction-color").value = fac.color || "#22c55e";
+          document.getElementById("add-faction-btn").textContent = "Save Faction";
+          document.getElementById("cancel-faction-edit-btn").classList.remove("hidden");
+        });
+      });
 
       listEl.querySelectorAll("[data-remove-faction]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2344,24 +2384,25 @@
         heading.textContent = `Planet — ${pl?.name || "Planet"}`;
         caption.textContent = `${pl?.subtitle || ""} • Click an Active Theater to inspect its Operations & Faction Control.`;
         const links = renderLinksSvg(pl?.nodes, pl?.nodeLinks);
+        const nodeRadius = 28;
         const zonesSvg = (pl?.nodes || []).map((n) => {
           const isContested = n.controlStatus === "contested";
           const fac = factionById(n.controllerFaction);
           const strokeColor = isContested ? "#eab308" : fac.color;
-          const dashAttr = isContested ? `stroke-dasharray="5 3"` : "";
+          const dashAttr = isContested ? `stroke-dasharray="6 4"` : "";
           const selected = n.id === nd?.id ? "selected" : "";
           const opCount = getNodeOperationEntries(n).length;
           const opSubLabel = `${opCount} ${opCount === 1 ? "Op" : "Ops"}`;
           return `
             <g class="map-node ${selected}" data-node-id="${n.id}">
-              <circle cx="${n.x}" cy="${n.y}" r="22" fill="${fac.color}55" stroke="${strokeColor}" stroke-width="2.5" ${dashAttr} />
-              <text class="map-label" x="${n.x}" y="${n.y + 36}" text-anchor="middle">${n.name}</text>
-              <text class="map-sub" x="${n.x}" y="${n.y + 50}" text-anchor="middle">${opSubLabel}</text>
+              <circle cx="${n.x}" cy="${n.y}" r="${nodeRadius}" fill="${fac.color}66" stroke="${strokeColor}" stroke-width="3" ${dashAttr} />
+              <text class="map-label" x="${n.x}" y="${n.y + nodeRadius + 16}" text-anchor="middle">${n.name}</text>
+              <text class="map-sub" x="${n.x}" y="${n.y + nodeRadius + 30}" text-anchor="middle">${opSubLabel}</text>
             </g>
           `;
         }).join("");
         const backdropSvg = pl?.mapImage
-          ? renderMapBackdropSvg(pl.mapImage, 0.65)
+          ? renderMapBackdropSvg(pl.mapImage, 0.55)
           : `<ellipse cx="380" cy="220" rx="280" ry="150" fill="#18202c" stroke="#2d3a4f" stroke-width="2" />`;
         svg.innerHTML = `${backdropSvg}${links}${zonesSvg}`;
         bindNodeEvents((id) => {
@@ -2923,13 +2964,28 @@
       const colorInput = document.getElementById("new-faction-color");
       const name = nameInput.value.trim();
       if (!name) return;
-      let id = slugify(name);
-      let c = 2;
-      while (state.data.factions.some((f) => f.id === id)) id = `${slugify(name)}-${c++}`;
-      state.data.factions.push({ id, name, color: colorInput.value || "#22c55e" });
-      nameInput.value = "";
+
+      if (state.editingFactionId) {
+        const existing = state.data.factions.find((f) => f.id === state.editingFactionId);
+        if (existing) {
+          existing.name = name;
+          existing.color = colorInput.value || existing.color;
+        }
+        resetFactionEditForm();
+      } else {
+        let id = slugify(name);
+        let c = 2;
+        while (state.data.factions.some((f) => f.id === id)) id = `${slugify(name)}-${c++}`;
+        state.data.factions.push({ id, name, color: colorInput.value || "#22c55e" });
+        nameInput.value = "";
+      }
+
       syncJsonEditor();
       renderAll();
+    });
+
+    document.getElementById("cancel-faction-edit-btn").addEventListener("click", () => {
+      resetFactionEditForm();
     });
 
     function modifyCurrentLayerLink(add) {
@@ -3157,6 +3213,7 @@
       try {
         state.data = normalizeCampaignData(JSON.parse(document.getElementById("json-editor").value));
         state.inspectedOpKey = null;
+        resetFactionEditForm();
         statusEl.style.color = "var(--ok)";
         statusEl.textContent = "JSON applied cleanly. Click Download JSON to save campaign-data.json for your GitHub repo.";
         renderAll();
@@ -3172,6 +3229,7 @@
       state.inspectedOpKey = null;
       state.editingMissionId = null;
       state.nodeBuilderMode = "edit";
+      resetFactionEditForm();
       document.getElementById("save-mission-btn").textContent = "Save Mission";
       syncJsonEditor();
       renderAll();
