@@ -4,7 +4,7 @@
   "galaxyLinks": [],
   "phase": {
     "number": 1,
-    "label": "Phase I — Ash & Promethium",
+    "label": "Phase I — The Varro Fallout",
     "operationsClosed": 0,
     "operationsQuota": 2
   },
@@ -46,13 +46,13 @@
             {
               "id": "armageddon-planet",
               "name": "Armageddon",
-              "subtitle": "",
+              "subtitle": "Hive World",
               "status": "Active Theater",
               "mapImage": "https://raw.githubusercontent.com/brentzondi/VaroIncCampaign/refs/heads/main/public/images/arma%20planet.jpeg",
               "x": 153,
               "y": 225,
               "radius": 34,
-              "summary": "",
+              "summary": "Cracked slag-roads, ash-choked hab-ruins, and narrow causeways cut across blasted industrial flats above a labyrinth of flooded utility vaults and vox-dead subsprawl shafts.",
               "nodeLinks": [],
               "nodes": [
                 {
@@ -64,8 +64,8 @@
                   "controllerFaction": "contested",
                   "operationId": "operation-1",
                   "scars": [],
-                  "subtitle": "",
-                  "summary": ""
+                  "subtitle": "Hive World",
+                  "summary": "Cracked slag-roads, ash-choked hab-ruins, and narrow causeways cut across blasted industrial flats above a labyrinth of flooded utility vaults and vox-dead subsprawl shafts."
                 }
               ]
             }
@@ -118,7 +118,7 @@
       "name": "Operation Redactio Penitenta",
       "completed": false,
       "clockTotal": 3,
-      "clockRemaining": 0,
+      "clockRemaining": 1,
       "presentFactions": [
         {
           "factionId": "heretics"
@@ -127,7 +127,7 @@
           "factionId": "imperial-forces"
         }
       ],
-      "twistsAndLimits": "Super Heavy Hull Ban- No T13+ units allowed.",
+      "twistsAndLimits": "Ground-Pressure Ceiling - No T13+ units allowed.",
       "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
       "missions": [
         {
@@ -148,7 +148,88 @@
               "reward": "Tainted Supply Caches - At the start of the Main Battle, the Death Guard player picks one No Man's Land objective to start the game Infected"
             }
           ],
-          "buff": "Advances Operation Clock by 1 step."
+          "buff": "Advances Operation Clock by 1 step.",
+          "twistsAndLimits": ""
+        },
+        {
+          "id": "balex-rescue-covert-extraction-6206",
+          "role": "Special Op",
+          "title": "Balex Rescue (Covert Extraction)",
+          "format": "Kill Team",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "heretics",
+              "status": "Open",
+              "reward": ""
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Open",
+              "reward": ""
+            }
+          ],
+          "twistsAndLimits": ""
+        },
+        {
+          "id": "balex-rescue-breach-exfil-5843",
+          "role": "Supporting Action",
+          "title": "Balex Rescue (Breach & Exfil)",
+          "format": "600 - 750",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "heretics",
+              "status": "Open",
+              "reward": ""
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Open",
+              "reward": ""
+            }
+          ],
+          "twistsAndLimits": "KotC Rules"
+        },
+        {
+          "id": "run-down-the-farrick-trail-3599",
+          "role": "Supporting Action",
+          "title": "Run Down the Farrick Trail",
+          "format": "750 - 1000 Pts",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "heretics",
+              "status": "Open",
+              "reward": ""
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Open",
+              "reward": ""
+            }
+          ],
+          "twistsAndLimits": ""
+        },
+        {
+          "id": "sever-the-farrick-thread-6027",
+          "role": "Main Battle",
+          "title": "Sever the Farrick Thread",
+          "format": "1000 Pts",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "heretics",
+              "status": "Open",
+              "reward": ""
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Open",
+              "reward": ""
+            }
+          ],
+          "twistsAndLimits": ""
         }
       ],
       "flavorText": "Authorized under seals that do not appear on any Munitorum ledger, Operation Redactio Penitenta tasks local Imperial Forces with a dual mandate: uncover why the Death Guard have taken root in the Hades theater and determine how—and when—Commissar Farrick was turned.",
@@ -176,7 +257,8 @@
               "reward": ""
             }
           ],
-          "buff": "Command Determined"
+          "buff": "Command Determined",
+          "twistsAndLimits": ""
         }
       ],
       "flavorText": "",
