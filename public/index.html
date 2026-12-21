@@ -892,6 +892,11 @@
       font-size: 0.8rem;
     }
 
+    .manage-item.editing {
+      border-color: var(--gm);
+      box-shadow: 0 0 0 1px var(--gm);
+    }
+
     .manage-item-title {
       font-weight: 700;
       color: var(--text);
@@ -1109,13 +1114,6 @@
 
           <div id="theater-control-fields">
             <div class="field-row">
-              <label for="edit-control-status">Control State</label>
-              <select id="edit-control-status">
-                <option value="controlled">Controlled</option>
-                <option value="contested">Contested Zone</option>
-              </select>
-            </div>
-            <div class="field-row">
               <label for="edit-primary-faction">Controlling Faction</label>
               <select id="edit-primary-faction"></select>
             </div>
@@ -1221,7 +1219,11 @@
         </div>
 
         <div class="gm-box">
-          <h3>Missions, Faction Slots &amp; Scars</h3>
+          <h3>Create / Edit / Delete Mission</h3>
+          <div class="field-row">
+            <label for="gm-mission-target-select">Select Mission</label>
+            <select id="gm-mission-target-select"></select>
+          </div>
           <div class="field-row">
             <label for="new-m-role">Mission Role</label>
             <select id="new-m-role">
@@ -1253,9 +1255,10 @@
             <label for="new-m-buff">Played Buff / Outcome</label>
             <input id="new-m-buff" type="text" placeholder="e.g., Winner gains +1 roll-off in Main Battle." />
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="primary small" id="save-mission-btn">Save Mission</button>
-            <button class="small" id="clear-mission-form-btn">Clear / New</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button class="primary small" id="save-mission-btn">Create Mission</button>
+            <button class="small" id="clear-mission-form-btn">New Mission</button>
+            <button class="small danger-btn hidden" id="delete-mission-form-btn">Delete Mission</button>
           </div>
 
           <div class="gm-subhead">Missions &amp; Faction Slots in Operation</div>
@@ -1357,8 +1360,7 @@
                       mapImage: "",
                       x: 210,
                       y: 170,
-                      controlStatus: "contested",
-                      controllerFaction: "ash-reavers",
+                      controllerFaction: "contested",
                       operationId: "assault-on-furnace-gate-9",
                       scars: ["Scorched Slag Trench: Infantry gain +1 save vs. blast if stationary."]
                     },
@@ -1368,7 +1370,6 @@
                       mapImage: "",
                       x: 470,
                       y: 135,
-                      controlStatus: "controlled",
                       controllerFaction: "iron-vanguard",
                       operationId: "signal-blackout-at-delta",
                       scars: []
@@ -1379,7 +1380,6 @@
                       mapImage: "",
                       x: 430,
                       y: 300,
-                      controlStatus: "controlled",
                       controllerFaction: "xenos-brood",
                       operationId: null,
                       scars: ["Ruined Refinery Pylon: Vehicles advancing within 6\" risk 1 mortal wound."]
@@ -1404,7 +1404,6 @@
                       mapImage: "",
                       x: 340,
                       y: 220,
-                      controlStatus: "controlled",
                       controllerFaction: "iron-vanguard",
                       operationId: null,
                       scars: []
@@ -1442,7 +1441,6 @@
                       mapImage: "",
                       x: 380,
                       y: 220,
-                      controlStatus: "controlled",
                       controllerFaction: "iron-vanguard",
                       operationId: null,
                       scars: []
@@ -1635,11 +1633,26 @@
     const escapeAttr = (str) => String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     const factionById = (id) => {
       if (id === "any") return { id: "any", name: "Any Faction", color: "#94a3b8" };
+      if (id === "contested") return { id: "contested", name: "Contested", color: "#eab308" };
       return state.data.factions.find((f) => f.id === id) || { name: "Neutral", color: "#64748b" };
     };
 
     function normalizeCampaignData(raw) {
       const data = raw && typeof raw === "object" ? raw : structuredClone(DEFAULT_DATA);
+      for (const sec of data.sectors || []) {
+        const systems = Array.isArray(sec.systems)
+          ? sec.systems
+          : (sec.subsectors || []).flatMap((ss) => ss.systems || []);
+        for (const sys of systems) {
+          for (const pl of sys.planets || []) {
+            for (const n of pl.nodes || []) {
+              if (!n || typeof n !== "object") continue;
+              if (n.controlStatus === "contested") n.controllerFaction = "contested";
+              delete n.controlStatus;
+            }
+          }
+        }
+      }
       data.operations = data.operations && typeof data.operations === "object" ? data.operations : {};
       for (const op of Object.values(data.operations)) {
         if (!op || typeof op !== "object") continue;
@@ -1723,11 +1736,7 @@
 
     function formatTheaterControlLabel(theater) {
       if (!theater) return "Unassigned";
-      const primary = factionById(theater.controllerFaction);
-      if (theater.controlStatus === "contested") {
-        return `Contested (${primary.name})`;
-      }
-      return `Controlled: ${primary.name}`;
+      return factionById(theater.controllerFaction).name;
     }
 
     function statusTagClass(status) {
@@ -1763,7 +1772,7 @@
 
       const factionsHtml = (state.data.factions || []).map((f) => {
         const theatersControlled = allTheaters.filter(
-          (n) => n.controlStatus !== "contested" && n.controllerFaction === f.id
+          (n) => n.controllerFaction === f.id
         ).length;
 
         return `
@@ -1799,7 +1808,7 @@
         state.data.factions
           .map((f) => `<span><span class="swatch" style="background:${f.color}"></span>${f.name}</span>`)
           .join("") +
-        `<span><span class="swatch" style="background:#eab308"></span>Contested Theater</span>`;
+        `<span><span class="swatch" style="background:#eab308"></span>Contested</span>`;
     }
 
     function populateOpEditorFields() {
@@ -1823,36 +1832,104 @@
       document.getElementById("op-edit-completed").checked = Boolean(op.completed);
     }
 
-    function cycleMissionStatusGm(opKey, missionId) {
+    const MISSION_STATUS_OPTIONS = ["Open", "Claimed", "Objective Achieved", "Objective Failed"];
+
+    function buildStatusOptionsHtml(currentStatus) {
+      const val = currentStatus || "Open";
+      const hasLegacy = val && !MISSION_STATUS_OPTIONS.includes(val);
+      const legacyOpt = hasLegacy
+        ? `<option value="${escapeAttr(val)}" selected>${val} (Legacy)</option>`
+        : "";
+      return legacyOpt + MISSION_STATUS_OPTIONS
+        .map((opt) => `<option value="${opt}"${opt === val ? " selected" : ""}>${opt}</option>`)
+        .join("");
+    }
+
+    function populateMissionEditorFields() {
+      const op = state.data.operations[state.gmSelectedOpKey];
+      const m = op?.missions?.find((x) => x.id === state.editingMissionId) || null;
+      const selectEl = document.getElementById("gm-mission-target-select");
+      const saveBtn = document.getElementById("save-mission-btn");
+      const deleteBtn = document.getElementById("delete-mission-form-btn");
+
+      if (!m) {
+        state.editingMissionId = null;
+        if (selectEl) selectEl.value = "";
+        document.getElementById("new-m-role").value = "Special Op";
+        document.getElementById("new-m-title").value = "";
+        document.getElementById("new-m-format").value = "";
+        document.getElementById("new-m-status").innerHTML = buildStatusOptionsHtml("Open");
+        document.getElementById("new-m-buff").value = "";
+        saveBtn.textContent = "Create Mission";
+        deleteBtn.classList.add("hidden");
+        return;
+      }
+
+      if (selectEl) selectEl.value = m.id;
+      document.getElementById("new-m-role").value = m.role || "Special Op";
+      document.getElementById("new-m-title").value = m.title || "";
+      document.getElementById("new-m-format").value = m.format || "";
+      document.getElementById("new-m-status").innerHTML = buildStatusOptionsHtml(m.status || "Open");
+      document.getElementById("new-m-buff").value = m.buff || "";
+      saveBtn.textContent = "Save Changes";
+      deleteBtn.classList.remove("hidden");
+    }
+
+    function setMissionStatusGm(opKey, missionId, nextStatus) {
       const op = state.data.operations[opKey];
       const m = op?.missions?.find((x) => x.id === missionId);
       if (!m) return;
-      const order = ["Open", "Claimed", "Objective Achieved", "Objective Failed"];
-      m.status = order[(order.indexOf(m.status || "Open") + 1) % order.length];
+      m.status = nextStatus;
+      if (state.editingMissionId === missionId) {
+        document.getElementById("new-m-status").innerHTML = buildStatusOptionsHtml(m.status);
+      }
       syncJsonEditor();
       renderAll();
     }
 
-    function cycleSlotStatusGm(opKey, missionId, slotIdx) {
+    function setSlotStatusGm(opKey, missionId, slotIdx, nextStatus) {
       const op = state.data.operations[opKey];
       const m = op?.missions?.find((x) => x.id === missionId);
       const slot = m?.factionSlots?.[slotIdx];
       if (!slot) return;
-      const order = ["Open", "Claimed", "Objective Achieved", "Objective Failed"];
-      slot.status = order[(order.indexOf(slot.status || "Open") + 1) % order.length];
+      slot.status = nextStatus;
       syncJsonEditor();
       renderAll();
     }
 
     function renderMissionsGmList() {
       const listEl = document.getElementById("gm-missions-list");
+      const missionSelect = document.getElementById("gm-mission-target-select");
+      const saveBtn = document.getElementById("save-mission-btn");
+      const deleteBtn = document.getElementById("delete-mission-form-btn");
       const op = state.data.operations[state.gmSelectedOpKey];
       if (!op) {
+        state.editingMissionId = null;
+        if (missionSelect) {
+          missionSelect.innerHTML = `<option value="">No Operation Selected</option>`;
+          missionSelect.disabled = true;
+        }
+        if (saveBtn) saveBtn.textContent = "Create Mission";
+        if (deleteBtn) deleteBtn.classList.add("hidden");
         listEl.innerHTML = `<div style="font-size:0.8rem; color:var(--text-soft);">Select or create an Operation to manage its missions &amp; faction slots.</div>`;
         return;
       }
 
       const missions = op.missions || [];
+      if (state.editingMissionId && !missions.some((x) => x.id === state.editingMissionId)) {
+        state.editingMissionId = null;
+      }
+
+      if (missionSelect) {
+        missionSelect.disabled = false;
+        missionSelect.innerHTML =
+          `<option value="">-- Create New Mission --</option>` +
+          missions.map((m) => `<option value="${m.id}">${m.title} (${m.role}) [${m.status || "Open"}]</option>`).join("");
+        missionSelect.value = state.editingMissionId || "";
+      }
+      if (saveBtn) saveBtn.textContent = state.editingMissionId ? "Save Changes" : "Create Mission";
+      if (deleteBtn) deleteBtn.classList.toggle("hidden", !state.editingMissionId);
+
       if (!missions.length) {
         listEl.innerHTML = `<div style="font-size:0.8rem; color:var(--text-soft);">No missions in this Operation yet.</div>`;
         return;
@@ -1864,6 +1941,7 @@
       ].join("");
 
       listEl.innerHTML = missions.map((m) => {
+        const isEditing = m.id === state.editingMissionId;
         const slots = m.factionSlots || [];
         const slotsHtml = slots.map((s, idx) => {
           const fac = factionById(s.factionId);
@@ -1875,7 +1953,9 @@
                   <span>${fac.name}</span>
                 </span>
                 <div style="display:flex; gap:4px; align-items:center;">
-                  <button class="small" data-cycle-slot="${m.id}:${idx}">${s.status || "Open"}</button>
+                  <select data-slot-edit-state="${m.id}:${idx}" style="padding:3px 6px; font-size:0.76rem;">
+                    ${buildStatusOptionsHtml(s.status || "Open")}
+                  </select>
                   <button class="small danger-btn" data-remove-slot="${m.id}:${idx}">&times;</button>
                 </div>
               </div>
@@ -1888,7 +1968,7 @@
         }).join("");
 
         return `
-          <div class="manage-item">
+          <div class="manage-item${isEditing ? " editing" : ""}">
             <div class="manage-item-title">${m.title} <span style="color:var(--text-soft); font-weight:500;">(${m.role})</span></div>
             <div class="manage-item-sub">${m.format} • Mission: <strong>${m.status || "Open"}</strong></div>
             <div style="display:flex; flex-direction:column; gap:2px; margin:2px 0;">
@@ -1899,17 +1979,16 @@
                 ${factionChoices}
               </select>
               <select data-slot-state="${m.id}" style="padding:4px 6px; font-size:0.78rem;">
-                <option value="Open">Open</option>
-                <option value="Claimed">Claimed</option>
-                <option value="Objective Achieved">Objective Achieved</option>
-                <option value="Objective Failed">Objective Failed</option>
+                ${buildStatusOptionsHtml("Open")}
               </select>
               <input type="text" data-slot-reward-new="${m.id}" placeholder="Initial reward (optional)" style="flex:1.2; min-width:140px; padding:4px 7px; font-size:0.76rem;" />
               <button class="small" data-add-slot="${m.id}">+ Slot</button>
             </div>
-            <div class="manage-item-actions" style="margin-top:4px;">
-              <button class="small" data-cycle-mission="${m.id}">Cycle Mission Status</button>
-              <button class="small" data-edit-mission="${m.id}">Edit</button>
+            <div class="manage-item-actions" style="margin-top:4px; align-items:center;">
+              <select data-mission-state="${m.id}" style="padding:4px 6px; font-size:0.78rem;">
+                ${buildStatusOptionsHtml(m.status || "Open")}
+              </select>
+              <button class="small${isEditing ? " gm-btn" : ""}" data-edit-mission="${m.id}">${isEditing ? "Editing" : "Edit"}</button>
               <button class="small danger-btn" data-delete-mission="${m.id}">Delete</button>
             </div>
           </div>
@@ -1940,10 +2019,10 @@
         });
       });
 
-      listEl.querySelectorAll("[data-cycle-slot]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const [mId, idxStr] = btn.getAttribute("data-cycle-slot").split(":");
-          cycleSlotStatusGm(state.gmSelectedOpKey, mId, Number(idxStr));
+      listEl.querySelectorAll("[data-slot-edit-state]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const [mId, idxStr] = sel.getAttribute("data-slot-edit-state").split(":");
+          setSlotStatusGm(state.gmSelectedOpKey, mId, Number(idxStr), sel.value);
         });
       });
 
@@ -1982,8 +2061,8 @@
         });
       });
 
-      listEl.querySelectorAll("[data-cycle-mission]").forEach((btn) => {
-        btn.addEventListener("click", () => cycleMissionStatusGm(state.gmSelectedOpKey, btn.getAttribute("data-cycle-mission")));
+      listEl.querySelectorAll("[data-mission-state]").forEach((sel) => {
+        sel.addEventListener("change", () => setMissionStatusGm(state.gmSelectedOpKey, sel.getAttribute("data-mission-state"), sel.value));
       });
 
       listEl.querySelectorAll("[data-edit-mission]").forEach((btn) => {
@@ -1992,14 +2071,10 @@
           const m = (op.missions || []).find((x) => x.id === mId);
           if (!m) return;
           state.editingMissionId = m.id;
-          document.getElementById("new-m-role").value = m.role;
-          document.getElementById("new-m-title").value = m.title;
-          document.getElementById("new-m-format").value = m.format;
-          const statusSelect = document.getElementById("new-m-status");
-          const validStatuses = Array.from(statusSelect.options).map((o) => o.value);
-          statusSelect.value = validStatuses.includes(m.status) ? m.status : "Open";
-          document.getElementById("new-m-buff").value = m.buff;
-          document.getElementById("save-mission-btn").textContent = "Update Mission";
+          populateMissionEditorFields();
+          renderMissionsGmList();
+          document.getElementById("gm-mission-target-select")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          document.getElementById("new-m-title")?.focus();
         });
       });
 
@@ -2009,7 +2084,7 @@
           op.missions = (op.missions || []).filter((x) => x.id !== mId);
           if (state.editingMissionId === mId) {
             state.editingMissionId = null;
-            document.getElementById("save-mission-btn").textContent = "Save Mission";
+            populateMissionEditorFields();
           }
           syncJsonEditor();
           renderAll();
@@ -2084,7 +2159,7 @@
     function removeFaction(factionId) {
       if (!factionId) return;
       state.data.factions = (state.data.factions || []).filter((f) => f.id !== factionId);
-      const fallbackId = state.data.factions[0]?.id || "";
+      const fallbackId = state.data.factions[0]?.id || "contested";
 
       for (const p of getAllPlanets()) {
         for (const n of p.nodes || []) {
@@ -2209,7 +2284,7 @@
       const theaters = pl?.nodes || [];
       const nd = getNode(pl);
       pickerSelect.innerHTML = theaters.length
-        ? theaters.map((n) => `<option value="${n.id}">${n.name} — ${n.controlStatus === "contested" ? "Contested" : "Controlled"}</option>`).join("")
+        ? theaters.map((n) => `<option value="${n.id}">${n.name} — ${factionById(n.controllerFaction).name}</option>`).join("")
         : `<option value="">No theaters on planet</option>`;
       if (nd) pickerSelect.value = nd.id;
 
@@ -2218,8 +2293,7 @@
       document.getElementById("theater-control-disabled-note").classList.toggle("hidden", hasTheater);
 
       if (hasTheater) {
-        document.getElementById("edit-control-status").value = nd.controlStatus || "controlled";
-        document.getElementById("edit-primary-faction").value = nd.controllerFaction || state.data.factions[0]?.id || "";
+        document.getElementById("edit-primary-faction").value = nd.controllerFaction || state.data.factions[0]?.id || "contested";
         if (nd.operationId && state.data.operations[nd.operationId]) {
           state.gmSelectedOpKey = nd.operationId;
         }
@@ -2230,9 +2304,10 @@
       const factionOptions = state.data.factions
         .map((f) => `<option value="${f.id}">${f.name}</option>`)
         .join("");
+      const controlFactionOptions = factionOptions + `<option value="contested">Contested</option>`;
 
-      document.getElementById("new-item-faction").innerHTML = factionOptions;
-      document.getElementById("edit-primary-faction").innerHTML = factionOptions;
+      document.getElementById("new-item-faction").innerHTML = controlFactionOptions;
+      document.getElementById("edit-primary-faction").innerHTML = controlFactionOptions;
       document.getElementById("gm-present-faction-select").innerHTML = factionOptions;
       renderFactionsGmList();
 
@@ -2450,16 +2525,15 @@
         const links = renderLinksSvg(pl?.nodes, pl?.nodeLinks);
         const nodeRadius = 28;
         const zonesSvg = (pl?.nodes || []).map((n) => {
-          const isContested = n.controlStatus === "contested";
           const fac = factionById(n.controllerFaction);
-          const strokeColor = isContested ? "#eab308" : fac.color;
+          const isContested = fac.id === "contested";
           const dashAttr = isContested ? `stroke-dasharray="6 4"` : "";
           const selected = n.id === nd?.id ? "selected" : "";
           const opCount = getNodeOperationEntries(n).length;
           const opSubLabel = `${opCount} ${opCount === 1 ? "Op" : "Ops"}`;
           return `
             <g class="map-node ${selected}" data-node-id="${n.id}">
-              <circle cx="${n.x}" cy="${n.y}" r="${nodeRadius}" fill="${fac.color}66" stroke="${strokeColor}" stroke-width="3" ${dashAttr} />
+              <circle cx="${n.x}" cy="${n.y}" r="${nodeRadius}" fill="${fac.color}66" stroke="${fac.color}" stroke-width="3" ${dashAttr} />
               <text class="map-label" x="${n.x}" y="${n.y + nodeRadius + 16}" text-anchor="middle">${n.name}</text>
               <text class="map-sub" x="${n.x}" y="${n.y + nodeRadius + 30}" text-anchor="middle">${opSubLabel}</text>
             </g>
@@ -2682,12 +2756,12 @@
         return;
       }
 
-      const isContested = nd.controlStatus === "contested";
       const fac = factionById(nd.controllerFaction);
+      const isContested = fac.id === "contested";
       titleEl.textContent = `Active Planet: ${pl?.name || "Planet"} — ${nd.name}`;
       ctrlEl.textContent = formatTheaterControlLabel(nd);
       ctrlEl.className = isContested ? "tag contested" : "tag";
-      ctrlEl.style.borderColor = isContested ? "#eab308" : fac.color;
+      ctrlEl.style.borderColor = fac.color;
 
       const planetBriefHtml = `
         <div class="layer-summary-box">
@@ -2747,8 +2821,13 @@
         bodyEl.querySelectorAll("[data-open-op]").forEach((card) => {
           card.addEventListener("click", () => {
             const key = card.getAttribute("data-open-op");
+            const opChanged = state.gmSelectedOpKey !== key;
             state.inspectedOpKey = key;
             state.gmSelectedOpKey = key;
+            if (opChanged) {
+              state.editingMissionId = null;
+              populateMissionEditorFields();
+            }
             renderAll();
           });
         });
@@ -2793,7 +2872,7 @@
             </div>
             <div class="mission-actions">
               <span>Dossier or Casual / Auxiliary eligible</span>
-              <span>Status set by High Command</span>
+              ${state.gmMode ? `<button class="small gm-btn" data-inspect-edit-mission="${m.id}">Edit Mission</button>` : `<span>Status set by High Command</span>`}
             </div>
           </div>
         `;
@@ -2831,6 +2910,17 @@
       });
       document.getElementById("clock-minus-btn")?.addEventListener("click", () => tickClock(activeOpKey, -1));
       document.getElementById("clock-plus-btn")?.addEventListener("click", () => tickClock(activeOpKey, +1));
+      bodyEl.querySelectorAll("[data-inspect-edit-mission]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.gmSelectedOpKey = activeOpKey;
+          state.gmTab = "ops";
+          state.editingMissionId = btn.getAttribute("data-inspect-edit-mission");
+          renderAll();
+          populateMissionEditorFields();
+          document.getElementById("gm-mission-target-select")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          document.getElementById("new-m-title")?.focus();
+        });
+      });
     }
 
     function syncJsonEditor() {
@@ -2955,7 +3045,7 @@
       } else if (type === "theater" && pl) {
         pl.nodes = pl.nodes || [];
         pl.nodes.push({
-          id, name, mapImage: "", x, y, controlStatus: "controlled", controllerFaction: faction, operationId: opKey, scars: []
+          id, name, mapImage: "", x, y, controllerFaction: faction, operationId: opKey, scars: []
         });
         state.selectedNodeId = id;
         state.view = "planet";
@@ -3031,8 +3121,8 @@
     document.getElementById("save-control-btn").addEventListener("click", () => {
       const nd = getNode();
       if (!nd) return;
-      nd.controlStatus = document.getElementById("edit-control-status").value;
       nd.controllerFaction = document.getElementById("edit-primary-faction").value;
+      delete nd.controlStatus;
       syncJsonEditor();
       renderAll();
     });
@@ -3102,9 +3192,15 @@
       state.gmSelectedOpKey = e.target.value;
       if (state.inspectedOpKey) state.inspectedOpKey = e.target.value;
       state.editingMissionId = null;
-      document.getElementById("save-mission-btn").textContent = "Save Mission";
+      populateMissionEditorFields();
       renderPresentFactionsGmList();
       renderInspector();
+    });
+
+    document.getElementById("gm-mission-target-select").addEventListener("change", (e) => {
+      state.editingMissionId = e.target.value || null;
+      populateMissionEditorFields();
+      renderMissionsGmList();
     });
 
     document.getElementById("create-new-op-btn").addEventListener("click", () => {
@@ -3131,6 +3227,8 @@
       };
       if (completed) state.data.phase.operationsClosed = (state.data.phase.operationsClosed ?? 0) + 1;
       state.gmSelectedOpKey = key;
+      state.editingMissionId = null;
+      populateMissionEditorFields();
       syncJsonEditor();
       renderAll();
     });
@@ -3176,6 +3274,8 @@
         }
       }
       state.gmSelectedOpKey = Object.keys(state.data.operations)[0] || "";
+      state.editingMissionId = null;
+      populateMissionEditorFields();
       if (state.inspectedOpKey === targetKey) state.inspectedOpKey = null;
       syncJsonEditor();
       renderAll();
@@ -3218,31 +3318,41 @@
       op.missions = op.missions || [];
       if (state.editingMissionId) {
         const existing = op.missions.find((m) => m.id === state.editingMissionId);
-        if (existing) { existing.role = role; existing.title = title; existing.format = format; existing.status = status; existing.buff = buff; }
-        state.editingMissionId = null;
-        document.getElementById("save-mission-btn").textContent = "Save Mission";
+        if (existing) {
+          existing.role = role;
+          existing.title = title;
+          existing.format = format;
+          existing.status = status;
+          existing.buff = buff;
+        }
       } else {
         const defaultSlots = (op.presentFactions || []).length
           ? op.presentFactions.map((pf) => ({ factionId: pf.factionId, status: "Open", reward: "" }))
           : [{ factionId: "any", status: "Open", reward: "" }];
-        op.missions.push({ id: `${slugify(title)}-${Date.now().toString().slice(-4)}`, role, title, format, status, factionSlots: defaultSlots, buff });
+        const newMission = { id: `${slugify(title)}-${Date.now().toString().slice(-4)}`, role, title, format, status, factionSlots: defaultSlots, buff };
+        op.missions.push(newMission);
+        state.editingMissionId = newMission.id;
       }
-      document.getElementById("new-m-title").value = "";
-      document.getElementById("new-m-format").value = "";
-      document.getElementById("new-m-status").value = "Open";
-      document.getElementById("new-m-buff").value = "";
       syncJsonEditor();
       renderAll();
+      populateMissionEditorFields();
     });
 
     document.getElementById("clear-mission-form-btn").addEventListener("click", () => {
       state.editingMissionId = null;
-      document.getElementById("save-mission-btn").textContent = "Save Mission";
-      document.getElementById("new-m-role").value = "Special Op";
-      document.getElementById("new-m-title").value = "";
-      document.getElementById("new-m-format").value = "";
-      document.getElementById("new-m-status").value = "Open";
-      document.getElementById("new-m-buff").value = "";
+      populateMissionEditorFields();
+      renderMissionsGmList();
+      document.getElementById("new-m-title")?.focus();
+    });
+
+    document.getElementById("delete-mission-form-btn").addEventListener("click", () => {
+      const op = state.data.operations[state.gmSelectedOpKey];
+      if (!op || !state.editingMissionId) return;
+      op.missions = (op.missions || []).filter((x) => x.id !== state.editingMissionId);
+      state.editingMissionId = null;
+      populateMissionEditorFields();
+      syncJsonEditor();
+      renderAll();
     });
 
     document.getElementById("add-scar-btn").addEventListener("click", () => {
@@ -3291,7 +3401,9 @@
       try {
         state.data = normalizeCampaignData(JSON.parse(document.getElementById("json-editor").value));
         state.inspectedOpKey = null;
+        state.editingMissionId = null;
         resetFactionEditForm();
+        populateMissionEditorFields();
         statusEl.style.color = "var(--ok)";
         statusEl.textContent = "JSON applied cleanly. Click Download JSON to save campaign-data.json for your GitHub repo.";
         renderAll();
@@ -3308,7 +3420,7 @@
       state.editingMissionId = null;
       state.nodeBuilderMode = "edit";
       resetFactionEditForm();
-      document.getElementById("save-mission-btn").textContent = "Save Mission";
+      populateMissionEditorFields();
       syncJsonEditor();
       renderAll();
     });

@@ -141,13 +141,13 @@
           "factionSlots": [
             {
               "factionId": "imperial-forces",
-              "status": "Completed",
+              "status": "Objective Failed",
               "reward": ""
             },
             {
               "factionId": "heretics",
-              "status": "Completed",
-              "reward": "Tainted Supply Caches - At the start of the game, the Death Guard player picks one No Man's Land objective to start the game Infected"
+              "status": "Objective Achieved",
+              "reward": "Tainted Supply Caches - At the start of the Main Battle, the Death Guard player picks one No Man's Land objective to start the game Infected"
             }
           ],
           "buff": "+Alliance 1 Battle Skill"
