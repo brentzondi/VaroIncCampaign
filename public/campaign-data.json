@@ -61,8 +61,7 @@
                   "mapImage": "",
                   "x": 551,
                   "y": 129,
-                  "controlStatus": "contested",
-                  "controllerFaction": "imperial-forces",
+                  "controllerFaction": "contested",
                   "operationId": "operation-1",
                   "scars": [],
                   "subtitle": "",
@@ -101,7 +100,6 @@
                   "mapImage": "",
                   "x": 307,
                   "y": 124,
-                  "controlStatus": "controlled",
                   "controllerFaction": "imperial-forces",
                   "operationId": "stable-sway",
                   "scars": [],
@@ -129,7 +127,7 @@
           "factionId": "imperial-forces"
         }
       ],
-      "twistsAndLimits": "Dominatus: Nowhere to Hide",
+      "twistsAndLimits": "Super Heavy Hull Ban- No T13+ units allowed.",
       "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
       "missions": [
         {
@@ -150,10 +148,10 @@
               "reward": "Tainted Supply Caches - At the start of the Main Battle, the Death Guard player picks one No Man's Land objective to start the game Infected"
             }
           ],
-          "buff": "+Alliance 1 Battle Skill"
+          "buff": "Advances Operation Clock by 1 step."
         }
       ],
-      "flavorText": "",
+      "flavorText": "Authorized under seals that do not appear on any Munitorum ledger, Operation Redactio Penitenta tasks local Imperial Forces with a dual mandate: uncover why the Death Guard have taken root in the Hades theater and determine how—and when—Commissar Farrick was turned.",
       "winnerOutcome": ""
     },
     "stable-sway": {
