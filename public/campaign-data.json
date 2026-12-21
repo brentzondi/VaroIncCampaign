@@ -135,7 +135,7 @@
           "role": "Supporting Action",
           "title": "Investigate Hades Hive Subsprawl for Suspicious Activity",
           "format": "1000",
-          "status": "Claimed",
+          "status": "Completed",
           "factionSlots": [
             {
               "factionId": "imperial-forces",
@@ -232,7 +232,7 @@
           "twistsAndLimits": ""
         }
       ],
-      "flavorText": "Authorized under seals that do not appear on any Munitorum ledger, Operation Redactio Penitenta tasks local Imperial Forces with a dual mandate: uncover why the Death Guard have taken root in the Hades theater and determine how—and when—Commissar Farrick was turned.",
+      "flavorText": "Authorized under seals that do not appear on any Munitorum ledger, Operation Redactio Penitenta tasks local Imperial Forces with a dual mandate: determine how—and when—Commissar Farrick was turned and uncover why Chaos elements have taken root in the Hades theater.",
       "winnerOutcome": ""
     },
     "stable-sway": {
