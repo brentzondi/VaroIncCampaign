@@ -722,6 +722,69 @@
       min-width: 0;
     }
 
+    .mission-item.collapsible {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .mission-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      text-align: left;
+      color: var(--text);
+      font-weight: inherit;
+      flex-shrink: 1;
+    }
+
+    .mission-toggle:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: transparent;
+    }
+
+    .mission-toggle-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mission-chevron {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: transform 0.15s ease;
+    }
+
+    .mission-item.collapsible.expanded .mission-chevron {
+      transform: rotate(90deg);
+    }
+
+    .mission-details {
+      padding: 0 14px 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    .missions-kicker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 8px;
+    }
+
+    .missions-kicker-row .section-kicker {
+      margin: 0;
+    }
+
     .mission-head {
       display: flex;
       flex-direction: column;
@@ -1649,7 +1712,8 @@
       inspectedOpKey: null,
       gmSelectedOpKey: "assault-on-furnace-gate-9",
       editingMissionId: null,
-      editingFactionId: null
+      editingFactionId: null,
+      expandedMissionKeys: {}
     };
 
     const slugify = (str) => str.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `item-${Date.now()}`;
@@ -2909,27 +2973,36 @@
            </div>`
         : "";
 
-      const missionsHtml = (op.missions || []).map((m) => {
+      const opMissions = op.missions || [];
+      const allExpanded = opMissions.length > 0 && opMissions.every((m) => Boolean(state.expandedMissionKeys[`${activeOpKey}::${m.id}`]));
+      const missionsHtml = opMissions.map((m) => {
         const roleClass = m.role.toLowerCase().includes("special") ? "special" : m.role.toLowerCase().includes("support") ? "support" : "main";
         const currentStatus = m.status || "Open";
+        const expandKey = `${activeOpKey}::${m.id}`;
+        const isExpanded = Boolean(state.expandedMissionKeys[expandKey]);
         return `
-          <div class="mission-item">
-            <div class="mission-head">
-              <span class="mission-title">${m.title}</span>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <span class="tag ${roleClass}">${m.role}</span>
-                <span class="tag ${statusTagClass(currentStatus)}">${currentStatus}</span>
+          <div class="mission-item collapsible${isExpanded ? " expanded" : ""}">
+            <button type="button" class="mission-toggle" data-toggle-mission="${escapeAttr(expandKey)}" aria-expanded="${isExpanded}">
+              <div class="mission-toggle-main">
+                <span class="mission-title">${m.title}</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <span class="tag ${roleClass}">${m.role}</span>
+                  <span class="tag ${statusTagClass(currentStatus)}">${currentStatus}</span>
+                  ${m.format ? `<span class="tag">${m.format}</span>` : ""}
+                </div>
               </div>
-            </div>
-            <div class="mission-line">Format / Size: <strong style="color:var(--text);">${m.format}</strong></div>
-            ${renderMissionSlotsHtml(m)}
-            <div class="mission-reward-box">
-              <span class="mission-reward-label">Twists &amp; Limitations</span>
-              <span>${m.twistsAndLimits || "None"}</span>
-            </div>
-            <div class="mission-actions">
-              <span>Dossier or Casual / Auxiliary eligible</span>
-              ${state.gmMode ? `<button class="small gm-btn" data-inspect-edit-mission="${m.id}">Edit Mission</button>` : `<span>Status set by High Command</span>`}
+              <span class="mission-chevron" aria-hidden="true">&#9656;</span>
+            </button>
+            <div class="mission-details${isExpanded ? "" : " hidden"}">
+              ${renderMissionSlotsHtml(m)}
+              <div class="mission-reward-box">
+                <span class="mission-reward-label">Twists &amp; Limitations</span>
+                <span>${m.twistsAndLimits || "None"}</span>
+              </div>
+              <div class="mission-actions">
+                <span>Dossier or Casual / Auxiliary eligible</span>
+                ${state.gmMode ? `<button class="small gm-btn" data-inspect-edit-mission="${m.id}">Edit Mission</button>` : `<span>Status set by High Command</span>`}
+              </div>
             </div>
           </div>
         `;
@@ -2957,13 +3030,29 @@
           <div class="faction-pills">${presentChips || `<span style="font-size:0.8rem; color:var(--text-soft);">None listed yet</span>`}</div>
           <p style="font-size:0.82rem; color:var(--text-soft); margin:8px 0 0;">${op.initiativeNote || ""}</p>
         </div>
-        <div class="section-kicker">Available Missions</div>
+        <div class="missions-kicker-row">
+          <div class="section-kicker">Available Missions</div>
+          ${opMissions.length ? `<button type="button" class="small" id="toggle-all-missions-btn">${allExpanded ? "Collapse All" : "Expand All"}</button>` : ""}
+        </div>
         <div class="mission-list">${missionsHtml || "<p style='color:var(--text-soft)'>No missions posted for this Operation yet.</p>"}</div>
       `;
 
       document.getElementById("back-to-zone-ops-btn")?.addEventListener("click", () => {
         state.inspectedOpKey = null;
         renderAll();
+      });
+      document.getElementById("toggle-all-missions-btn")?.addEventListener("click", () => {
+        for (const m of opMissions) {
+          state.expandedMissionKeys[`${activeOpKey}::${m.id}`] = !allExpanded;
+        }
+        renderInspector();
+      });
+      bodyEl.querySelectorAll("[data-toggle-mission]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-toggle-mission");
+          state.expandedMissionKeys[key] = !state.expandedMissionKeys[key];
+          renderInspector();
+        });
       });
       document.getElementById("clock-minus-btn")?.addEventListener("click", () => tickClock(activeOpKey, -1));
       document.getElementById("clock-plus-btn")?.addEventListener("click", () => tickClock(activeOpKey, +1));
