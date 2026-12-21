@@ -414,6 +414,8 @@
     .tag.status-open { border-color: rgba(56, 178, 124, 0.65); color: #a7f3d0; background: rgba(56, 178, 124, 0.08); }
     .tag.status-claimed { border-color: rgba(234, 179, 8, 0.65); color: #fde68a; background: rgba(234, 179, 8, 0.08); }
     .tag.status-completed { border-color: var(--border); color: var(--text-soft); background: var(--inset); }
+    .tag.status-achieved { border-color: rgba(56, 178, 124, 0.75); color: #a7f3d0; background: rgba(56, 178, 124, 0.12); }
+    .tag.status-failed { border-color: rgba(239, 68, 68, 0.75); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
 
     .section-kicker {
       font-size: 0.82rem;
@@ -562,6 +564,18 @@
       border-color: var(--border);
       color: var(--text-soft);
       background: var(--panel-2);
+    }
+
+    .slot-badge.achieved {
+      border-color: rgba(56, 178, 124, 0.75);
+      color: #a7f3d0;
+      background: rgba(56, 178, 124, 0.15);
+    }
+
+    .slot-badge.failed {
+      border-color: rgba(239, 68, 68, 0.75);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
     }
 
     .op-overview-card {
@@ -1230,7 +1244,8 @@
               <select id="new-m-status">
                 <option value="Open">Open</option>
                 <option value="Claimed">Claimed</option>
-                <option value="Completed">Completed</option>
+                <option value="Objective Achieved">Objective Achieved</option>
+                <option value="Objective Failed">Objective Failed</option>
               </select>
             </div>
           </div>
@@ -1718,6 +1733,8 @@
     function statusTagClass(status) {
       const s = (status || "Open").toLowerCase();
       if (s === "claimed") return "status-claimed";
+      if (s === "objective achieved") return "status-achieved";
+      if (s === "objective failed") return "status-failed";
       if (s === "completed") return "status-completed";
       return "status-open";
     }
@@ -1810,7 +1827,7 @@
       const op = state.data.operations[opKey];
       const m = op?.missions?.find((x) => x.id === missionId);
       if (!m) return;
-      const order = ["Open", "Claimed", "Completed"];
+      const order = ["Open", "Claimed", "Objective Achieved", "Objective Failed"];
       m.status = order[(order.indexOf(m.status || "Open") + 1) % order.length];
       syncJsonEditor();
       renderAll();
@@ -1821,7 +1838,7 @@
       const m = op?.missions?.find((x) => x.id === missionId);
       const slot = m?.factionSlots?.[slotIdx];
       if (!slot) return;
-      const order = ["Open", "Claimed", "Completed"];
+      const order = ["Open", "Claimed", "Objective Achieved", "Objective Failed"];
       slot.status = order[(order.indexOf(slot.status || "Open") + 1) % order.length];
       syncJsonEditor();
       renderAll();
@@ -1884,7 +1901,8 @@
               <select data-slot-state="${m.id}" style="padding:4px 6px; font-size:0.78rem;">
                 <option value="Open">Open</option>
                 <option value="Claimed">Claimed</option>
-                <option value="Completed">Completed</option>
+                <option value="Objective Achieved">Objective Achieved</option>
+                <option value="Objective Failed">Objective Failed</option>
               </select>
               <input type="text" data-slot-reward-new="${m.id}" placeholder="Initial reward (optional)" style="flex:1.2; min-width:140px; padding:4px 7px; font-size:0.76rem;" />
               <button class="small" data-add-slot="${m.id}">+ Slot</button>
@@ -1977,7 +1995,9 @@
           document.getElementById("new-m-role").value = m.role;
           document.getElementById("new-m-title").value = m.title;
           document.getElementById("new-m-format").value = m.format;
-          document.getElementById("new-m-status").value = m.status || "Open";
+          const statusSelect = document.getElementById("new-m-status");
+          const validStatuses = Array.from(statusSelect.options).map((o) => o.value);
+          statusSelect.value = validStatuses.includes(m.status) ? m.status : "Open";
           document.getElementById("new-m-buff").value = m.buff;
           document.getElementById("save-mission-btn").textContent = "Update Mission";
         });
@@ -2484,7 +2504,15 @@
       const rows = slots.map((s) => {
         const fac = factionById(s.factionId);
         const st = (s.status || "Open").toLowerCase();
-        const badgeCls = st === "claimed" ? "claimed" : st === "completed" ? "completed" : "open";
+        const badgeCls = st === "claimed"
+          ? "claimed"
+          : st === "objective achieved"
+            ? "achieved"
+            : st === "objective failed"
+              ? "failed"
+              : st === "completed"
+                ? "completed"
+                : "open";
         const rewardHtml = s.reward
           ? `<div style="font-size:0.78rem; color:var(--text-soft); padding-left:16px;">Faction Reward: <strong style="color:var(--text);">${s.reward}</strong></div>`
           : "";

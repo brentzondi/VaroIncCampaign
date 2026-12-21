@@ -117,7 +117,7 @@
   ],
   "operations": {
     "operation-1": {
-      "name": "Swift Ash",
+      "name": "Operation Redactio Penitenta",
       "completed": false,
       "clockTotal": 3,
       "clockRemaining": 0,
@@ -141,16 +141,20 @@
           "factionSlots": [
             {
               "factionId": "imperial-forces",
-              "status": "Claimed"
+              "status": "Completed",
+              "reward": ""
             },
             {
               "factionId": "heretics",
-              "status": "Claimed"
+              "status": "Completed",
+              "reward": "Tainted Supply Caches - At the start of the game, the Death Guard player picks one No Man's Land objective to start the game Infected"
             }
           ],
           "buff": "+Alliance 1 Battle Skill"
         }
-      ]
+      ],
+      "flavorText": "",
+      "winnerOutcome": ""
     },
     "stable-sway": {
       "name": "Stable Sway",
@@ -170,12 +174,15 @@
           "factionSlots": [
             {
               "factionId": "any",
-              "status": "Claimed"
+              "status": "Claimed",
+              "reward": ""
             }
           ],
           "buff": "Command Determined"
         }
-      ]
+      ],
+      "flavorText": "",
+      "winnerOutcome": ""
     }
   }
 }
