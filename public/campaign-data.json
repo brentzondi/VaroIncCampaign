@@ -236,10 +236,10 @@
       "winnerOutcome": ""
     },
     "stable-sway": {
-      "name": "Stable Sway",
+      "name": "Operation Valve-Purge",
       "completed": false,
       "clockTotal": 3,
-      "clockRemaining": 0,
+      "clockRemaining": 1,
       "presentFactions": [],
       "twistsAndLimits": "Standard deployment conditions.",
       "initiativeNote": "Main Battle closes Operation immediately. Reaching 0 clock steps via Special Ops/Supporting Actions resolves via Initiative.",
@@ -249,19 +249,84 @@
           "role": "Supporting Action",
           "title": "Security for District 4 Mining Rig Repair",
           "format": "Patrol",
-          "status": "Open",
+          "status": "Completed",
           "factionSlots": [
             {
               "factionId": "any",
-              "status": "Claimed",
+              "status": "Objective Failed",
               "reward": ""
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Objective Achieved",
+              "reward": "+1 CP in Main Battle"
             }
           ],
           "buff": "Command Determined",
           "twistsAndLimits": ""
+        },
+        {
+          "id": "hold-the-pressure-line-stabilize-the-manifold-role-main-battle-3000",
+          "role": "Main Battle",
+          "title": "Hold the Pressure-Line: Stabilize the Manifold Role",
+          "format": "Combat Patrol - 1000 Pts",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "any",
+              "status": "Open",
+              "reward": ""
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Open",
+              "reward": ""
+            }
+          ],
+          "twistsAndLimits": ""
+        },
+        {
+          "id": "bleed-the-over-pressured-feeder-sluices-1015",
+          "role": "Supporting Action",
+          "title": "Bleed the Over Pressured Feeder Sluices",
+          "format": "Patrol - 1000 Pts",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "any",
+              "status": "Open",
+              "reward": "One Infantry or Beast unit may tunnel-deploy 3\" closer from Reserves in the Main Battle"
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Open",
+              "reward": "One Infantry or Beast unit may tunnel-deploy 3\" closer from Reserves in the Main Battle"
+            }
+          ],
+          "twistsAndLimits": "Pressurized Runoff: Objective markers shift control only at the end of a turn; units ending a move inside 3\" of a flooded conduit take 1 mortal wound on a 6."
+        },
+        {
+          "id": "quench-the-promethium-line-7137",
+          "role": "Supporting Action",
+          "title": "Quench the Promethium Line",
+          "format": "600-750",
+          "status": "Open",
+          "factionSlots": [
+            {
+              "factionId": "any",
+              "status": "Open",
+              "reward": "Fan the flames; pick one objective marker in the Main Battle to start Ruptured (and burning)."
+            },
+            {
+              "factionId": "imperial-forces",
+              "status": "Open",
+              "reward": "Knockdown achieved; pick one objective marker in the Main Battle to start Sealed (immune to its first Rupture roll)."
+            }
+          ],
+          "twistsAndLimits": "Creeping Flashover: Mark three conduit/promethium objective markers as Burning at the start of the game. Units ending a move within 3\" of a Burning marker take 1 mortal wound on a 5+. Infantry units within 3\" of a Burning marker may perform an Action (Suppress) instead of shooting; on a 4+ (3+ if they hold the marker), the marker becomes Extinguished. If a Burning marker is still lit at the end of Battle Round 3, it flashes over—permanently widening its hazard zone to 6\"."
         }
       ],
-      "flavorText": "",
+      "flavorText": "Seismic telemetry and radial sensors confirm coordinated xenos raids probing District 4’s thermal conduits and feeder tunnels, driving local pressure readings toward failure. High Command has authorized a stabilization mandate: lockdown the industrial sectors, trace the disturbances to their true origin, and prevent a cascading infrastructure collapse before hostile forces turn a contained incursion into a larger disruption.",
       "winnerOutcome": ""
     }
   }
