@@ -448,6 +448,21 @@
       margin: 14px 0 8px;
     }
 
+    .mission-group-heading {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 8px 0 2px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(44, 55, 76, 0.7);
+    }
+
+    .mission-group-heading:first-child {
+      margin-top: 0;
+    }
+
     .layer-summary-box {
       font-size: 0.86rem;
       color: var(--text);
@@ -1716,6 +1731,53 @@
       expandedMissionKeys: {}
     };
 
+    const MISSION_ROLE_ORDER = ["Main Battle", "Supporting Action", "Special Op"];
+    const missionTitleCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+    function getMissionRoleRank(role) {
+      const normalized = String(role || "").trim().toLowerCase();
+      if (normalized.includes("main")) return 0;
+      if (normalized.includes("support")) return 1;
+      if (normalized.includes("special")) return 2;
+      const idx = MISSION_ROLE_ORDER.findIndex((r) => r.toLowerCase() === normalized);
+      return idx === -1 ? 99 : idx;
+    }
+
+    function getMissionGroupLabel(role) {
+      const rank = getMissionRoleRank(role);
+      if (rank === 0) return "Main Battle";
+      if (rank === 1) return "Supporting Action";
+      if (rank === 2) return "Special Op";
+      return String(role || "Other Missions").trim() || "Other Missions";
+    }
+
+    function getSortedMissions(missions) {
+      return [...(missions || [])].sort((a, b) => {
+        const rankDiff = getMissionRoleRank(a?.role) - getMissionRoleRank(b?.role);
+        if (rankDiff !== 0) return rankDiff;
+        const groupDiff = missionTitleCollator.compare(getMissionGroupLabel(a?.role), getMissionGroupLabel(b?.role));
+        if (groupDiff !== 0) return groupDiff;
+        const titleDiff = missionTitleCollator.compare(String(a?.title || ""), String(b?.title || ""));
+        if (titleDiff !== 0) return titleDiff;
+        return missionTitleCollator.compare(String(a?.id || ""), String(b?.id || ""));
+      });
+    }
+
+    function groupMissionsByRole(missions) {
+      const groups = [];
+      const byLabel = new Map();
+      for (const m of getSortedMissions(missions)) {
+        const label = getMissionGroupLabel(m?.role);
+        if (!byLabel.has(label)) {
+          const group = { label, missions: [] };
+          byLabel.set(label, group);
+          groups.push(group);
+        }
+        byLabel.get(label).missions.push(m);
+      }
+      return groups;
+    }
+
     const slugify = (str) => str.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `item-${Date.now()}`;
     const escapeAttr = (str) => String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     const factionById = (id) => {
@@ -2036,7 +2098,7 @@
         return;
       }
 
-      const missions = op.missions || [];
+      const missions = getSortedMissions(op.missions || []);
       if (state.editingMissionId && !missions.some((x) => x.id === state.editingMissionId)) {
         state.editingMissionId = null;
       }
@@ -2045,7 +2107,7 @@
         missionSelect.disabled = false;
         missionSelect.innerHTML =
           `<option value="">-- Create New Mission --</option>` +
-          missions.map((m) => `<option value="${m.id}">${m.title} (${m.role}) [${m.status || "Open"}]</option>`).join("");
+          missions.map((m) => `<option value="${m.id}">${m.role}: ${m.title} [${m.status || "Open"}]</option>`).join("");
         missionSelect.value = state.editingMissionId || "";
       }
       if (saveBtn) saveBtn.textContent = state.editingMissionId ? "Save Changes" : "Create Mission";
@@ -2061,59 +2123,65 @@
         ...state.data.factions.map((f) => `<option value="${f.id}">${f.name}</option>`)
       ].join("");
 
-      listEl.innerHTML = missions.map((m) => {
-        const isEditing = m.id === state.editingMissionId;
-        const slots = m.factionSlots || [];
-        const slotsHtml = slots.map((s, idx) => {
-          const fac = factionById(s.factionId);
-          return `
-            <div style="padding:5px 0; border-top:1px solid #1e2636; display:flex; flex-direction:column; gap:4px;">
-              <div class="slot-row">
-                <span class="slot-faction">
-                  <span class="swatch" style="background:${fac.color}; margin-right:0;"></span>
-                  <span>${fac.name}</span>
-                </span>
+      const groupedMissions = groupMissionsByRole(missions);
+
+      listEl.innerHTML = groupedMissions.map((group) => {
+        const groupCardsHtml = group.missions.map((m) => {
+          const isEditing = m.id === state.editingMissionId;
+          const slots = m.factionSlots || [];
+          const slotsHtml = slots.map((s, idx) => {
+            const fac = factionById(s.factionId);
+            return `
+              <div style="padding:5px 0; border-top:1px solid #1e2636; display:flex; flex-direction:column; gap:4px;">
+                <div class="slot-row">
+                  <span class="slot-faction">
+                    <span class="swatch" style="background:${fac.color}; margin-right:0;"></span>
+                    <span>${fac.name}</span>
+                  </span>
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <select data-slot-edit-state="${m.id}:${idx}" style="padding:3px 6px; font-size:0.76rem;">
+                      ${buildStatusOptionsHtml(s.status || "Open")}
+                    </select>
+                    <button class="small danger-btn" data-remove-slot="${m.id}:${idx}">&times;</button>
+                  </div>
+                </div>
                 <div style="display:flex; gap:4px; align-items:center;">
-                  <select data-slot-edit-state="${m.id}:${idx}" style="padding:3px 6px; font-size:0.76rem;">
-                    ${buildStatusOptionsHtml(s.status || "Open")}
-                  </select>
-                  <button class="small danger-btn" data-remove-slot="${m.id}:${idx}">&times;</button>
+                  <input type="text" data-slot-reward-input="${m.id}:${idx}" value="${escapeAttr(s.reward)}" placeholder="Faction-specific reward (e.g., +1 CP, relic, or bonus)" style="flex:1; padding:4px 7px; font-size:0.76rem;" />
+                  <button class="small" data-save-slot-reward="${m.id}:${idx}">Save</button>
                 </div>
               </div>
-              <div style="display:flex; gap:4px; align-items:center;">
-                <input type="text" data-slot-reward-input="${m.id}:${idx}" value="${escapeAttr(s.reward)}" placeholder="Faction-specific reward (e.g., +1 CP, relic, or bonus)" style="flex:1; padding:4px 7px; font-size:0.76rem;" />
-                <button class="small" data-save-slot-reward="${m.id}:${idx}">Save</button>
+            `;
+          }).join("");
+
+          return `
+            <div class="manage-item${isEditing ? " editing" : ""}">
+              <div class="manage-item-title">${m.title} <span style="color:var(--text-soft); font-weight:500;">(${m.role})</span></div>
+              <div class="manage-item-sub">${m.format} • Mission: <strong>${m.status || "Open"}</strong></div>
+              <div style="display:flex; flex-direction:column; gap:2px; margin:2px 0;">
+                ${slotsHtml || `<span style="font-size:0.76rem; color:var(--text-soft);">No faction slots added yet.</span>`}
+              </div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center; margin-top:2px;">
+                <select data-slot-faction="${m.id}" style="flex:1; min-width:120px; padding:4px 6px; font-size:0.78rem;">
+                  ${factionChoices}
+                </select>
+                <select data-slot-state="${m.id}" style="padding:4px 6px; font-size:0.78rem;">
+                  ${buildStatusOptionsHtml("Open")}
+                </select>
+                <input type="text" data-slot-reward-new="${m.id}" placeholder="Initial reward (optional)" style="flex:1.2; min-width:140px; padding:4px 7px; font-size:0.76rem;" />
+                <button class="small" data-add-slot="${m.id}">+ Slot</button>
+              </div>
+              <div class="manage-item-actions" style="margin-top:4px; align-items:center;">
+                <select data-mission-state="${m.id}" style="padding:4px 6px; font-size:0.78rem;">
+                  ${buildStatusOptionsHtml(m.status || "Open", MISSION_STATUS_OPTIONS)}
+                </select>
+                <button class="small${isEditing ? " gm-btn" : ""}" data-edit-mission="${m.id}">${isEditing ? "Editing" : "Edit"}</button>
+                <button class="small danger-btn" data-delete-mission="${m.id}">Delete</button>
               </div>
             </div>
           `;
         }).join("");
 
-        return `
-          <div class="manage-item${isEditing ? " editing" : ""}">
-            <div class="manage-item-title">${m.title} <span style="color:var(--text-soft); font-weight:500;">(${m.role})</span></div>
-            <div class="manage-item-sub">${m.format} • Mission: <strong>${m.status || "Open"}</strong></div>
-            <div style="display:flex; flex-direction:column; gap:2px; margin:2px 0;">
-              ${slotsHtml || `<span style="font-size:0.76rem; color:var(--text-soft);">No faction slots added yet.</span>`}
-            </div>
-            <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center; margin-top:2px;">
-              <select data-slot-faction="${m.id}" style="flex:1; min-width:120px; padding:4px 6px; font-size:0.78rem;">
-                ${factionChoices}
-              </select>
-              <select data-slot-state="${m.id}" style="padding:4px 6px; font-size:0.78rem;">
-                ${buildStatusOptionsHtml("Open")}
-              </select>
-              <input type="text" data-slot-reward-new="${m.id}" placeholder="Initial reward (optional)" style="flex:1.2; min-width:140px; padding:4px 7px; font-size:0.76rem;" />
-              <button class="small" data-add-slot="${m.id}">+ Slot</button>
-            </div>
-            <div class="manage-item-actions" style="margin-top:4px; align-items:center;">
-              <select data-mission-state="${m.id}" style="padding:4px 6px; font-size:0.78rem;">
-                ${buildStatusOptionsHtml(m.status || "Open", MISSION_STATUS_OPTIONS)}
-              </select>
-              <button class="small${isEditing ? " gm-btn" : ""}" data-edit-mission="${m.id}">${isEditing ? "Editing" : "Edit"}</button>
-              <button class="small danger-btn" data-delete-mission="${m.id}">Delete</button>
-            </div>
-          </div>
-        `;
+        return `<div class="mission-group-heading">${group.label}</div>${groupCardsHtml}`;
       }).join("");
 
       const saveSlotReward = (mId, idx) => {
@@ -2973,39 +3041,44 @@
            </div>`
         : "";
 
-      const opMissions = op.missions || [];
+      const opMissions = getSortedMissions(op.missions || []);
+      const groupedMissions = groupMissionsByRole(opMissions);
       const allExpanded = opMissions.length > 0 && opMissions.every((m) => Boolean(state.expandedMissionKeys[`${activeOpKey}::${m.id}`]));
-      const missionsHtml = opMissions.map((m) => {
-        const roleClass = m.role.toLowerCase().includes("special") ? "special" : m.role.toLowerCase().includes("support") ? "support" : "main";
-        const currentStatus = m.status || "Open";
-        const expandKey = `${activeOpKey}::${m.id}`;
-        const isExpanded = Boolean(state.expandedMissionKeys[expandKey]);
-        return `
-          <div class="mission-item collapsible${isExpanded ? " expanded" : ""}">
-            <button type="button" class="mission-toggle" data-toggle-mission="${escapeAttr(expandKey)}" aria-expanded="${isExpanded}">
-              <div class="mission-toggle-main">
-                <span class="mission-title">${m.title}</span>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <span class="tag ${roleClass}">${m.role}</span>
-                  <span class="tag ${statusTagClass(currentStatus)}">${currentStatus}</span>
-                  ${m.format ? `<span class="tag">${m.format}</span>` : ""}
+      const missionsHtml = groupedMissions.map((group) => {
+        const groupCardsHtml = group.missions.map((m) => {
+          const roleClass = m.role.toLowerCase().includes("special") ? "special" : m.role.toLowerCase().includes("support") ? "support" : "main";
+          const currentStatus = m.status || "Open";
+          const expandKey = `${activeOpKey}::${m.id}`;
+          const isExpanded = Boolean(state.expandedMissionKeys[expandKey]);
+          return `
+            <div class="mission-item collapsible${isExpanded ? " expanded" : ""}">
+              <button type="button" class="mission-toggle" data-toggle-mission="${escapeAttr(expandKey)}" aria-expanded="${isExpanded}">
+                <div class="mission-toggle-main">
+                  <span class="mission-title">${m.title}</span>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <span class="tag ${roleClass}">${m.role}</span>
+                    <span class="tag ${statusTagClass(currentStatus)}">${currentStatus}</span>
+                    ${m.format ? `<span class="tag">${m.format}</span>` : ""}
+                  </div>
+                </div>
+                <span class="mission-chevron" aria-hidden="true">&#9656;</span>
+              </button>
+              <div class="mission-details${isExpanded ? "" : " hidden"}">
+                ${renderMissionSlotsHtml(m)}
+                <div class="mission-reward-box">
+                  <span class="mission-reward-label">Twists &amp; Limitations</span>
+                  <span>${m.twistsAndLimits || "None"}</span>
+                </div>
+                <div class="mission-actions">
+                  <span>Dossier or Casual / Auxiliary eligible</span>
+                  ${state.gmMode ? `<button class="small gm-btn" data-inspect-edit-mission="${m.id}">Edit Mission</button>` : `<span>Status set by High Command</span>`}
                 </div>
               </div>
-              <span class="mission-chevron" aria-hidden="true">&#9656;</span>
-            </button>
-            <div class="mission-details${isExpanded ? "" : " hidden"}">
-              ${renderMissionSlotsHtml(m)}
-              <div class="mission-reward-box">
-                <span class="mission-reward-label">Twists &amp; Limitations</span>
-                <span>${m.twistsAndLimits || "None"}</span>
-              </div>
-              <div class="mission-actions">
-                <span>Dossier or Casual / Auxiliary eligible</span>
-                ${state.gmMode ? `<button class="small gm-btn" data-inspect-edit-mission="${m.id}">Edit Mission</button>` : `<span>Status set by High Command</span>`}
-              </div>
             </div>
-          </div>
-        `;
+          `;
+        }).join("");
+
+        return `<div class="mission-group-heading">${group.label}</div>${groupCardsHtml}`;
       }).join("");
 
       bodyEl.innerHTML = `
