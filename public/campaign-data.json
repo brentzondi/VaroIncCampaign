@@ -4,7 +4,7 @@
   "galaxyLinks": [],
   "phase": {
     "number": 1,
-    "label": "Phase I — Fallout",
+    "label": "Phase I — The Varro Fallout",
     "operationsClosed": 0,
     "operationsQuota": 2
   },
@@ -140,12 +140,12 @@
             {
               "factionId": "imperial-forces",
               "status": "Objective Failed",
-              "reward": ""
+              "reward": "Cleared Perimeter - Main battle, Imperial Forces are allowed one free Command Re-Roll"
             },
             {
               "factionId": "heretics",
               "status": "Objective Achieved",
-              "reward": "Tainted Supply Caches - At the start of the Main Battle, the Death Guard player picks one No Man's Land objective to start the game Infected"
+              "reward": "Tainted Supply Caches - At the start of the Main Battle, the Heretic Forces picks one No Man's Land objective to start the game Infected"
             }
           ],
           "buff": "Advances Operation Clock by 1 step.",
@@ -161,12 +161,12 @@
             {
               "factionId": "heretics",
               "status": "Open",
-              "reward": ""
+              "reward": "Torturing of Balex gives intel on Imperial forces. Main Battle: -1 CP cost for first time use of Strategem on Opponents turn."
             },
             {
               "factionId": "imperial-forces",
               "status": "Open",
-              "reward": ""
+              "reward": "Balex Rescued; reveals heretic plans around Farrick. Main Battle: Get one redeploy of entire force after opponent has set up."
             }
           ],
           "twistsAndLimits": "Resolves Balex Rescue Missions"
@@ -181,12 +181,12 @@
             {
               "factionId": "heretics",
               "status": "Open",
-              "reward": ""
+              "reward": "Torturing of Balex gives intel on Imperial forces. Main Battle: -1 CP cost for first time use of Strategem on Opponents turn."
             },
             {
               "factionId": "imperial-forces",
               "status": "Open",
-              "reward": ""
+              "reward": "Balex Rescued; reveals heretic plans around Farrick. Main Battle: Get one redeploy of entire force after opponent has set up."
             }
           ],
           "twistsAndLimits": "KotC Rules, Resolves Balex Rescue Missions"
@@ -201,12 +201,12 @@
             {
               "factionId": "heretics",
               "status": "Open",
-              "reward": ""
+              "reward": "Planted Intel - Heretic Forces get to Booby Trap one objective in the main battle that forces a hazard roll once when claimed by enemy."
             },
             {
               "factionId": "imperial-forces",
               "status": "Open",
-              "reward": ""
+              "reward": "A Step Ahead - 1 Battleline Unit can get Scouts 6\" at the start of the main battle."
             }
           ],
           "twistsAndLimits": ""
@@ -221,12 +221,12 @@
             {
               "factionId": "heretics",
               "status": "Open",
-              "reward": ""
+              "reward": "Calinosian Forces are censured until further notice (Barred from Main or Team battles), progression of the [REDACTED]"
             },
             {
               "factionId": "imperial-forces",
               "status": "Open",
-              "reward": ""
+              "reward": "Discovery of [REDACTED]"
             }
           ],
           "twistsAndLimits": ""
